@@ -1,3 +1,6 @@
+# Supply-chain cooloff: only install package versions published at least 7 days ago (minutes)
+minimumReleaseAge: 10080
+
 allowBuilds:
   '@parcel/watcher': false
   sharp: true

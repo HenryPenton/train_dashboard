@@ -22,6 +22,8 @@ dev = [
 
 [tool.uv]
 package = false
+# Supply-chain cooloff: only resolve package versions published at least 7 days ago
+exclude-newer = "7 days"
 
 [tool.coverage.run]
 omit = ["*test*", "*__init__*.py"]
