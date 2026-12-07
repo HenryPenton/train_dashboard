@@ -10,16 +10,15 @@ from src.formatters.departures import format_departures_markdown
 from src.formatters.line_status import format_line_status_markdown
 from src.ntfy.ntfy import send_ntfy_notification
 
+logger = logging.getLogger(__name__)
+
 
 def job_tube_line_statuses(schedule):
-    logger = logging.getLogger(__name__)
     logger.info(f"Starting tube line status job for topic: {schedule.topic}")
 
     try:
         info = fetch_tube_line_statuses()
-        logger.debug(
-            f"Fetched {len(info) if isinstance(info, list) else 'unknown count'} line status updates"
-        )
+        logger.debug(f"Fetched {len(info)} line status updates")
 
         msg = format_line_status_markdown(info)
         send_ntfy_notification(schedule.topic, msg)
@@ -34,7 +33,6 @@ def job_tube_line_statuses(schedule):
 
 
 def job_rail_departures(schedule):
-    logger = logging.getLogger(__name__)
     from_station = schedule.from_station_code
     to_station = schedule.to_station_code
     from_station_name = schedule.from_station_name
@@ -44,9 +42,7 @@ def job_rail_departures(schedule):
 
     try:
         info = fetch_rail_departures(from_station, to_station)
-        logger.debug(
-            f"Fetched {len(info) if isinstance(info, list) else 'unknown count'} departures"
-        )
+        logger.debug(f"Fetched {len(info)} departures")
 
         msg = format_departures_markdown(info, from_station_name, to_station_name)
         send_ntfy_notification(schedule.topic, msg)
@@ -61,7 +57,6 @@ def job_rail_departures(schedule):
 
 
 def job_best_route(schedule):
-    logger = logging.getLogger(__name__)
     from_code = schedule.from_code
     to_code = schedule.to_code
     from_name = schedule.from_name
