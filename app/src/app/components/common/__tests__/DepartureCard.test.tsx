@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import DepartureCard from "../DepartureCard";
-import { Departure } from "../../sections/TrainDepartures";
+import type { Departure } from "../../../types/rail";
 
 // Mock the color mapping utility
 jest.mock("../../../utils/colorMappings", () => ({

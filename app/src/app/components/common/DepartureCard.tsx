@@ -1,5 +1,5 @@
 import React from "react";
-import { Departure } from "../sections/TrainDepartures";
+import type { Departure } from "../../types/rail";
 import StatusBar from "./StatusBar";
 import RouteInfo from "./RouteInfo";
 import DepartureTime from "./DepartureTime";

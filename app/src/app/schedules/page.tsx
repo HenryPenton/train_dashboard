@@ -13,7 +13,8 @@ import SchedulesList, {
   SchedulesData,
 } from "../components/schedules/SchedulesList";
 import PlaceDetails from "../components/TfL/PlaceDetails";
-import TflStopSidebar, { SidebarItem } from "../components/TfL/TflStopSidebar";
+import TflStopSidebar from "../components/TfL/TflStopSidebar";
+import type { TflStation } from "../types/tfl";
 import { APP_CONSTANTS } from "../constants/app";
 import { useFetch } from "../hooks/useFetch";
 import { useMutation } from "../hooks/useMutation";
@@ -97,7 +98,7 @@ export default function Schedules() {
   // Sidebar state
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSidebarItem, setSelectedSidebarItem] =
-    useState<SidebarItem | null>(null);
+    useState<TflStation | null>(null);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,

@@ -9,28 +9,7 @@ import ErrorDisplay from "../common/ErrorDisplay";
 import TflLineCard from "../common/TflLineCard";
 import TflArrivalCard from "../common/TflArrivalCard";
 import PlatformHeader from "../common/PlatformHeader";
-
-type ArrivalType = {
-  id: string;
-  lineId: string;
-  lineName: string;
-  platformName: string;
-  timeToStation: number;
-  expectedArrival: string;
-  towards: string;
-  currentLocation?: string;
-  destinationName?: string;
-  direction?: string;
-};
-
-type LineArrivalsType = {
-  lineName: string;
-  arrivals: Record<string, ArrivalType[]>;
-};
-
-type StationArrivalsType = {
-  lines: Record<string, LineArrivalsType>;
-};
+import type { StationArrivals } from "../../types/tfl";
 
 type TflArrivalsProps = {
   stationId: string;
@@ -46,7 +25,7 @@ export default function TflArrivals({
     [stationId],
   );
 
-  const { data: arrivals, loading, error } = useFetch<StationArrivalsType>(url);
+  const { data: arrivals, loading, error } = useFetch<StationArrivals>(url);
 
   if (loading) return <Loading message="Loading tube arrivals..." />;
   if (error) return <ErrorDisplay message={error} />;

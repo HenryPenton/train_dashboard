@@ -1,4 +1,4 @@
-import { DepartureStatus } from "../components/sections/TrainDepartures";
+import type { DepartureStatus } from "../types/rail";
 
 // Severity-based color mappings (1-10 scale). Class names are written out in
 // full so Tailwind can detect them.

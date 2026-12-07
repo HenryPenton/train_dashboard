@@ -1,14 +1,11 @@
-export type SidebarItem = {
-  CommonName: string;
-  naptanID: string;
-};
+import type { TflStation } from "../../../types/tfl";
 
 export default function TfLStationSidebarListItem({
   item,
   matchingId,
   onClick,
 }: {
-  item: SidebarItem;
+  item: TflStation;
   matchingId: string | null;
   onClick: (id: string) => void;
 }) {

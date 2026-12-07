@@ -2,19 +2,7 @@ import { useMemo } from "react";
 import { APP_CONSTANTS } from "../../constants/app";
 import { useFetch } from "../../hooks/useFetch";
 import { EinkMessage, EinkSection } from "./EinkSection";
-
-type Arrival = {
-  id: string;
-  towards: string;
-  timeToStation: number;
-};
-
-type StationArrivals = {
-  lines: Record<
-    string,
-    { lineName: string; arrivals: Record<string, Arrival[]> }
-  >;
-};
+import type { StationArrivals } from "../../types/tfl";
 
 type EinkArrivalsProps = {
   stationId: string;

@@ -1,5 +1,5 @@
 import React from "react";
-import { DepartureStatus } from "../sections/TrainDepartures";
+import type { DepartureStatus } from "../../types/rail";
 import { DEFAULT_TIME_DISPLAY, type TimeDisplay } from "../../stores/config";
 
 type DepartureTimeProps = {

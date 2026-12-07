@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { APP_CONSTANTS } from "../../constants/app";
 import { useFetch } from "../../hooks/useFetch";
-import type { Departure, Station } from "../sections/TrainDepartures";
+import type { Departure, Station } from "../../types/rail";
 import { DEFAULT_TIME_DISPLAY, type TimeDisplay } from "../../stores/config";
 import { EinkMessage, EinkSection } from "./EinkSection";
 

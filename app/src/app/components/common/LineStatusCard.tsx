@@ -4,15 +4,11 @@ import {
 } from "../../utils/colorMappings";
 import StatusBadge from "./StatusBadge";
 import StatusBar from "./StatusBar";
-
-type StatusItem = {
-  status: string;
-  reason?: string | null;
-};
+import type { LineStatusItem } from "../../types/tfl";
 
 type LineStatusCardProps = {
   name: string;
-  statuses: StatusItem[];
+  statuses: LineStatusItem[];
   severity: number;
 };
 

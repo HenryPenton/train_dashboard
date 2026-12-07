@@ -10,7 +10,8 @@ import SectionCard from "../components/common/SectionCard";
 import SectionHeading from "../components/common/SectionHeading";
 import PageLayout from "../components/layout/PageLayout";
 import PlaceDetails from "../components/TfL/PlaceDetails";
-import TflStopSidebar, { SidebarItem } from "../components/TfL/TflStopSidebar";
+import TflStopSidebar from "../components/TfL/TflStopSidebar";
+import type { TflStation } from "../types/tfl";
 import ItemList from "../components/settings/ItemList";
 import { useConfigStore } from "../providers/config";
 import {
@@ -98,7 +99,7 @@ export default function Settings() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSidebarItem, setSelectedSidebarItem] =
-    useState<SidebarItem | null>(null);
+    useState<TflStation | null>(null);
   const [tubeStationIds, setTubeStationIds] = useState<Set<string>>(new Set());
 
   const handleRouteChange = (e: React.ChangeEvent<HTMLInputElement>) => {

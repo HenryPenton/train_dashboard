@@ -1,16 +1,15 @@
 import React from "react";
 import Button from "../common/Button";
-import { SidebarItem } from "./lists/TfLStationSidebarListItem";
+import type { BestRoute } from "../../stores/config";
+import type { TflStation } from "../../types/tfl";
 
-export type Route = {
-  origin: string;
-  originNaPTANOrATCO: string;
-  destination: string;
-  destinationNaPTANOrATCO: string;
-};
+type Route = Pick<
+  BestRoute,
+  "origin" | "originNaPTANOrATCO" | "destination" | "destinationNaPTANOrATCO"
+>;
 
 interface PlaceDetailsProps {
-  selectedSidebarItem: SidebarItem;
+  selectedSidebarItem: TflStation;
   setPartialRoute?: React.Dispatch<React.SetStateAction<Route>>;
   onAddTubeDeparture?: (stationName: string, stationId: string) => void;
   showButtons?: boolean;

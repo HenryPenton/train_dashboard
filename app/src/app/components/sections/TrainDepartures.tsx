@@ -9,24 +9,7 @@ import NoTrainsCard from "../common/NoTrainsCard";
 import SectionCard from "../common/SectionCard";
 import SectionHeading from "../common/SectionHeading";
 import { DEFAULT_TIME_DISPLAY, type TimeDisplay } from "../../stores/config";
-
-export type DepartureStatus = "Early" | "On time" | "Late" | "Cancelled";
-
-export interface Departure {
-  status: DepartureStatus;
-  platform?: string;
-  url?: string;
-  origin?: string;
-  destination?: string;
-  delay?: number;
-  actual: string;
-  arrival?: string | null;
-}
-
-export interface Station {
-  stationCode: string;
-  stationName: string;
-}
+import type { Departure, Station } from "../../types/rail";
 
 type TrainDepartureProps = {
   fromStation: Station;

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
-import { Station } from "../sections/TrainDepartures";
+import type { Station } from "../../types/rail";
 
 const EMOJIS = ["🚂💨", "🚃✨", "🚄🌟", "🚅💫", "🚆🎯"];
 const MESSAGES = [

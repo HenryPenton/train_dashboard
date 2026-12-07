@@ -5,24 +5,14 @@ import LineStatusCard from "../common/LineStatusCard";
 import Loading from "../common/Loading";
 import SectionCard from "../common/SectionCard";
 import SectionHeading from "../common/SectionHeading";
-
-type StatusItem = {
-  status: string;
-  reason?: string | null;
-};
-
-type TflLineStatusType = {
-  name: string;
-  statuses: StatusItem[];
-  statusSeverity: number;
-};
+import type { LineStatus } from "../../types/tfl";
 
 export default function TflLineStatus() {
   const {
     data: lineStatuses,
     loading,
     error,
-  } = useFetch<TflLineStatusType[]>(APP_CONSTANTS.API_ENDPOINTS.LINE_STATUS);
+  } = useFetch<LineStatus[]>(APP_CONSTANTS.API_ENDPOINTS.LINE_STATUS);
 
   if (loading) return <Loading message="Loading line status..." />;
   if (error) return <ErrorDisplay message={error} />;

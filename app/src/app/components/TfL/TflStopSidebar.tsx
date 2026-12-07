@@ -2,17 +2,13 @@ import { useEffect, useMemo } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import Sidebar from "../common/lists/Sidebar";
 import TfLStationSidebarListItem from "./lists/TfLStationSidebarListItem";
-
-export type SidebarItem = {
-  CommonName: string;
-  naptanID: string;
-};
+import type { TflStation } from "../../types/tfl";
 
 interface TflStopSidebarProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
-  selectedSidebarItem: SidebarItem | null;
-  setSelectedSidebarItem: (item: SidebarItem | null) => void;
+  selectedSidebarItem: TflStation | null;
+  setSelectedSidebarItem: (item: TflStation | null) => void;
   onTubeStationsChange?: (tubeStationIds: Set<string>) => void;
 }
 
@@ -23,10 +19,10 @@ export default function TflStopSidebar({
   setSelectedSidebarItem,
   onTubeStationsChange,
 }: TflStopSidebarProps) {
-  const { data: sidebarItems } = useFetch<SidebarItem[]>(
+  const { data: sidebarItems } = useFetch<TflStation[]>(
     "/api/tfl/station-codes",
   );
-  const { data: tubeStations } = useFetch<SidebarItem[]>(
+  const { data: tubeStations } = useFetch<TflStation[]>(
     "/api/tfl/station-codes?station_type=tube",
   );
 
@@ -50,7 +46,7 @@ export default function TflStopSidebar({
   );
 
   return (
-    <Sidebar<SidebarItem>
+    <Sidebar<TflStation>
       items={filteredSidebarItems}
       searchTerm={searchTerm}
       setSearchTerm={setSearchTerm}

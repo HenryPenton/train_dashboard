@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import NoTrainsCard from "../NoTrainsCard";
-import { Station } from "../../sections/TrainDepartures";
+import type { Station } from "../../../types/rail";
 
 // Mock Next.js Link component
 jest.mock("next/link", () => {

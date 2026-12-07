@@ -1,20 +1,8 @@
 import React from "react";
-
-type ArrivalType = {
-  id: string;
-  lineId: string;
-  lineName: string;
-  platformName: string;
-  timeToStation: number;
-  expectedArrival: string;
-  towards: string;
-  currentLocation?: string;
-  destinationName?: string;
-  direction?: string;
-};
+import type { Arrival } from "../../types/tfl";
 
 type TflArrivalCardProps = {
-  arrival: ArrivalType;
+  arrival: Arrival;
   formatTimeToStation: (seconds: number) => string;
 };
 

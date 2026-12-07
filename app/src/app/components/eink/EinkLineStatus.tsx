@@ -1,12 +1,7 @@
 import { APP_CONSTANTS } from "../../constants/app";
 import { useFetch } from "../../hooks/useFetch";
 import { EinkMessage, EinkSection } from "./EinkSection";
-
-type LineStatus = {
-  name: string;
-  statuses: { status: string; reason?: string | null }[];
-  statusSeverity: number;
-};
+import type { LineStatus } from "../../types/tfl";
 
 export default function EinkLineStatus() {
   const { data, loading, error } = useFetch<LineStatus[]>(
