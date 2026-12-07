@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 from pydantic import BaseModel
 
 
@@ -24,25 +22,25 @@ class LegDAO(BaseModel):
     instruction: InstructionDAO
     departurePoint: PointDAO
     arrivalPoint: PointDAO
-    routeOptions: List[RouteOptionDAO]
+    routeOptions: list[RouteOptionDAO]
 
 
 class FareDAO(BaseModel):
-    totalCost: Optional[int] = None
+    totalCost: int | None = None
 
 
 class JourneyDAO(BaseModel):
-    legs: List[LegDAO] = []
+    legs: list[LegDAO] = []
     duration: int
     arrivalDateTime: str
-    fare: Optional[FareDAO] = None
+    fare: FareDAO | None = None
 
     @property
     def arrival(self) -> str:
         return self.arrivalDateTime
 
     @property
-    def fare_total_cost(self) -> Optional[int]:
+    def fare_total_cost(self) -> int | None:
         if self.fare is not None:
             return self.fare.totalCost
         return None

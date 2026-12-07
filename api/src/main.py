@@ -6,9 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from src.adapters.routers.config_router import router as config_router
-from src.adapters.routers.tfl.station_codes_router import router as station_codes_router
 from src.adapters.routers.rail_handlers_router import router as rail_router
 from src.adapters.routers.schedules_router import router as schedules_router
+from src.adapters.routers.tfl.station_codes_router import router as station_codes_router
 from src.adapters.routers.tfl_handlers_router import router as tfl_router
 
 load_dotenv()

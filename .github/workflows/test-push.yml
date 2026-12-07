@@ -30,6 +30,10 @@ jobs:
         working-directory: push
         run: uv sync --frozen
 
+      - name: Lint and format check
+        working-directory: push
+        run: uv run ruff check . && uv run ruff format --check .
+
       - name: Run tests
         working-directory: push
         run: uv run pytest

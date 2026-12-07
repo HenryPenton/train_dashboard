@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from typing import Optional
 
 
 class ArrivalDAO(BaseModel):
@@ -10,6 +9,6 @@ class ArrivalDAO(BaseModel):
     timeToStation: int
     expectedArrival: str
     towards: str
-    currentLocation: Optional[str] = None
-    destinationName: Optional[str] = None
-    direction: Optional[str] = None
+    currentLocation: str | None = None
+    destinationName: str | None = None
+    direction: str | None = None

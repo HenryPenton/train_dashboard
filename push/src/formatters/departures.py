@@ -1,10 +1,8 @@
-from typing import List
-
 from src.models.models import RailDeparture
 
 
 def format_departures_markdown(
-    departures: List[RailDeparture], from_station_name, to_station_name
+    departures: list[RailDeparture], from_station_name, to_station_name
 ):
     if not departures:
         return "No departures found."

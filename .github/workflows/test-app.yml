@@ -59,6 +59,10 @@ jobs:
         working-directory: app
         run: pnpm lint
 
+      - name: Check formatting
+        working-directory: app
+        run: pnpm format:check
+
       - name: Run unit tests
         working-directory: app
         run: pnpm test

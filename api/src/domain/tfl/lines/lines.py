@@ -1,12 +1,10 @@
-from typing import List, Optional
-
 from src.DAOs.tfl.line_dao import LineDAO
 
 
 class StatusItem:
     """Represents a single status with its optional reason."""
 
-    def __init__(self, status: str, reason: Optional[str] = None):
+    def __init__(self, status: str, reason: str | None = None):
         self.status = status
         self.reason = reason
 
@@ -42,7 +40,7 @@ class LineStatusModel:
             )
 
     @staticmethod
-    def _get_statuses(line: LineDAO) -> List[StatusItem]:
+    def _get_statuses(line: LineDAO) -> list[StatusItem]:
         """Extract statuses with their reasons from line statuses."""
         line_statuses = line.line_statuses
         if line_statuses:

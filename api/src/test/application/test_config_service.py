@@ -1,4 +1,6 @@
 import pytest
+from pydantic import ValidationError
+
 from src.application.config_service import ConfigService
 from src.DTOs.config.config_dto import ConfigDTO
 from src.test.utils.dummy_logger import DummyLogger
@@ -153,6 +155,8 @@ def test_get_config_happy():
     assert result == expected_result
 
 
+# model_construct leaves the DTO partial on purpose, so dumping it warns
+@pytest.mark.filterwarnings("ignore:Pydantic serializer warnings")
 def test_set_config_unhappy():
     store = {}
     mock_path = MockPath(exists=True)
@@ -164,9 +168,9 @@ def test_set_config_unhappy():
         config_path=mock_path,
         logger=DummyLogger(),
     )
-    # Should raise error due to missing required fields
-    with pytest.raises(Exception):
-        service.set_config(invalid_config)
+    # Bypass DTO validation so the missing fields reach the DAO in set_config
+    with pytest.raises(ValidationError):
+        service.set_config(ConfigDTO.model_construct(**invalid_config))
 
 
 def test_get_config_creates_file():

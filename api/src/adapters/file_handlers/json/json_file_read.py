@@ -1,12 +1,11 @@
-from typing import TypeVar, Generic, Callable, Any, Optional
 import json
-from pathlib import Path
 from abc import ABC, abstractmethod
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
 
-T = TypeVar("T")
 
-
-class AbstractFileReader(ABC, Generic[T]):
+class AbstractFileReader[T](ABC):
     def __init__(self, file_path: Path):
         self.file_path = file_path
 
@@ -15,9 +14,9 @@ class AbstractFileReader(ABC, Generic[T]):
         pass
 
 
-class JSONFileReader(AbstractFileReader[T]):
+class JSONFileReader[T](AbstractFileReader[T]):
     def __init__(
-        self, config_path: Path, postprocess_fn: Optional[Callable[[Any], T]] = None
+        self, config_path: Path, postprocess_fn: Callable[[Any], T] | None = None
     ):
         super().__init__(config_path)
         self.postprocess_fn = postprocess_fn
@@ -25,7 +24,7 @@ class JSONFileReader(AbstractFileReader[T]):
     def read_json(self) -> T:
         if not self.file_path.exists():
             raise FileNotFoundError("File not found")
-        with open(self.file_path, "r") as f:
+        with open(self.file_path) as f:
             data = json.load(f)
         if self.postprocess_fn:
             return self.postprocess_fn(data)

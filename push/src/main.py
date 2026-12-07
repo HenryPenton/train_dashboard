@@ -104,8 +104,9 @@ def sync_scheduler_jobs(scheduler, schedules):
     return len(jobs_to_remove), len(jobs_to_add)
 
 
-def create_scheduler(schedules=[]):
+def create_scheduler(schedules: list | None = None):
     """Create and start a new scheduler with the given schedules."""
+    schedules = schedules or []
     logger.info(f"Creating scheduler with {len(schedules)} jobs")
     scheduler = BackgroundScheduler()
 
@@ -176,7 +177,7 @@ def main():
                 logger.error(f"Error during schedule refresh cycle: {str(e)}")
                 # Continue with existing scheduler if refresh fails
 
-    except (KeyboardInterrupt, SystemExit):
+    except KeyboardInterrupt, SystemExit:
         logger.info("Received shutdown signal")
         if scheduler:
             scheduler.shutdown()

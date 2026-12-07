@@ -1,5 +1,6 @@
 import logging
 import os
+
 from python_ntfy import NtfyClient
 
 logger = logging.getLogger(__name__)

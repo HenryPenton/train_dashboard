@@ -1,4 +1,5 @@
 import pytest
+
 from src.adapters.clients.rttclient import RTTClient, RTTClientError
 from src.DAOs.rail.departure_dao import DepartureDAO
 

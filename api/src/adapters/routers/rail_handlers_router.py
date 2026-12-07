@@ -1,5 +1,6 @@
 import httpx
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
+
 from src.adapters.clients.rttclient_v2 import RTTClientV2
 from src.application.rail_service import RailService
 from src.DTOs.rail.departure_dto import DepartureDTO
@@ -33,4 +34,4 @@ async def get_departures(
         return rail_departure_DTOS
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e

@@ -1,8 +1,8 @@
 import os
-from datetime import datetime, timezone
-from typing import List, Optional
+from datetime import UTC, datetime
 
 import httpx
+
 from src.adapters.clients.rtt_mapper_v2 import RTTMapperV2
 from src.DAOs.rail.departure_dao import DepartureDAO
 
@@ -17,13 +17,13 @@ class RTTClientV2Error(Exception):
 class RTTClientV2:
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
-        self._access_token: Optional[str] = None
-        self._token_valid_until: Optional[datetime] = None
+        self._access_token: str | None = None
+        self._token_valid_until: datetime | None = None
 
     def _is_token_valid(self) -> bool:
         if not self._access_token or not self._token_valid_until:
             return False
-        return datetime.now(timezone.utc) < self._token_valid_until
+        return datetime.now(UTC) < self._token_valid_until
 
     async def _exchange_token(self) -> str:
         refresh_token = os.getenv("RTT_API_BEARER_TOKEN", "")
@@ -43,9 +43,11 @@ class RTTClientV2:
         except httpx.HTTPStatusError as e:
             raise RTTClientV2Error(
                 f"RTTClientV2 token exchange failed: HTTP {e.response.status_code} — {e.response.text}"
-            )
+            ) from e
         except Exception as e:
-            raise RTTClientV2Error(f"RTTClientV2 token exchange failed: {str(e)}")
+            raise RTTClientV2Error(
+                f"RTTClientV2 token exchange failed: {str(e)}"
+            ) from e
 
     async def _get_valid_token(self) -> str:
         if not self._is_token_valid():
@@ -54,7 +56,7 @@ class RTTClientV2:
 
     async def get_departures(
         self, from_station: str, to_station: str
-    ) -> List[DepartureDAO]:
+    ) -> list[DepartureDAO]:
         token = await self._get_valid_token()
         params = {"code": from_station, "filterTo": to_station}
         headers = {"Authorization": f"Bearer {token}"}
@@ -67,6 +69,6 @@ class RTTClientV2:
         except httpx.HTTPStatusError as e:
             raise RTTClientV2Error(
                 f"RTTClientV2 failed: HTTP {e.response.status_code} — {e.response.text}"
-            )
+            ) from e
         except Exception as e:
-            raise RTTClientV2Error(f"RTTClientV2 failed: {str(e)}")
+            raise RTTClientV2Error(f"RTTClientV2 failed: {str(e)}") from e

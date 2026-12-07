@@ -1,4 +1,4 @@
-from typing import List, Literal
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -21,7 +21,7 @@ class RouteInstruction(BaseModel):
 class BestRoute(BaseModel):
     duration: int
     arrival: str
-    legs: List[RouteInstruction]
+    legs: list[RouteInstruction]
 
 
 class StatusItem(BaseModel):
@@ -31,12 +31,12 @@ class StatusItem(BaseModel):
 
 class TubeLineStatus(BaseModel):
     name: str
-    statuses: List[StatusItem]
+    statuses: list[StatusItem]
     statusSeverity: int
 
 
 class SchedulesResponse(BaseModel):
-    schedules: List[dict]  # Keep as dict since we convert to specific schedule models
+    schedules: list[dict]  # Keep as dict since we convert to specific schedule models
 
 
 # Schedule Models

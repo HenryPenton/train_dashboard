@@ -1,12 +1,11 @@
-from typing import List
-
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
+
 from src.adapters.clients.tflclient import TFLClient
 from src.application.tfl_service import TFLService
+from src.DTOs.tfl.arrival_dto import StationArrivalsDTO
 from src.DTOs.tfl.line_dto import LineDTO
 from src.DTOs.tfl.route_dto import RouteDTO
-from src.DTOs.tfl.arrival_dto import StationArrivalsDTO
 from src.shared.logging.logger_utils import configure_logger, get_logger
 
 logger_name = "tfl_logger"
@@ -41,10 +40,10 @@ async def get_best_route(
         return route_dto
     except Exception as e:
         logger.error(f"Error getting best route: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
-@router.get("/tfl/line-status", response_model=List[LineDTO])
+@router.get("/tfl/line-status", response_model=list[LineDTO])
 async def get_tfl_line_status(
     tfl_service: TFLService = Depends(get_tfl_service),
 ):
@@ -58,7 +57,7 @@ async def get_tfl_line_status(
         return line_status_dtos
     except Exception as e:
         logger.error(f"Error getting TfL line statuses: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get(
@@ -77,4 +76,4 @@ async def get_station_arrivals(
         return StationArrivalsDTO(**arrivals_data)
     except Exception as e:
         logger.error(f"Error getting arrivals for station {station_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e

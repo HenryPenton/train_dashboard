@@ -1,5 +1,5 @@
 from logging import Logger
-from typing import Any, Dict, List
+from typing import Any
 
 from src.DAOs.tfl.arrival_dao import ArrivalDAO
 
@@ -54,7 +54,7 @@ class ArrivalModel:
 
         return result.title()
 
-    def as_dict(self) -> Dict[str, Any]:
+    def as_dict(self) -> dict[str, Any]:
         """
         Convert the ArrivalModel instance to a dictionary representation.
 
@@ -86,7 +86,7 @@ class ArrivalsList:
     arrivals by transport lines and platforms for structured API responses.
     """
 
-    def __init__(self, arrival_daos: List[ArrivalDAO], logger: Logger) -> None:
+    def __init__(self, arrival_daos: list[ArrivalDAO], logger: Logger) -> None:
         """
         Initialize ArrivalsList with raw arrival data and logging capability.
 
@@ -97,7 +97,7 @@ class ArrivalsList:
         self.logger = logger
         self.arrivals = [ArrivalModel(dao) for dao in arrival_daos]
 
-    def get_arrivals_by_line(self) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    def get_arrivals_by_line(self) -> dict[str, dict[str, dict[str, Any]]]:
         """
         Organize arrivals by transport line and platform for structured display.
 

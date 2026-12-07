@@ -1,16 +1,16 @@
 import logging
 import os
-from typing import List
 
 import requests
 from pydantic import ValidationError
+
 from src.models.models import BestRoute, RailDeparture, TubeLineStatus
 
 API_BASE = os.environ.get("SERVER_URL", "http://localhost:8000")
 logger = logging.getLogger(__name__)
 
 
-def fetch_rail_departures(from_station, to_station) -> List[RailDeparture]:
+def fetch_rail_departures(from_station, to_station) -> list[RailDeparture]:
     url = f"{API_BASE}/rail/departures/{from_station}/to/{to_station}"
     logger.debug(f"Fetching rail departures from URL: {url}")
 
@@ -54,7 +54,7 @@ def fetch_best_route(from_station, to_station) -> BestRoute:
         raise
 
 
-def fetch_tube_line_statuses() -> List[TubeLineStatus]:
+def fetch_tube_line_statuses() -> list[TubeLineStatus]:
     url = f"{API_BASE}/tfl/line-status"
     logger.debug(f"Fetching tube line statuses from URL: {url}")
 

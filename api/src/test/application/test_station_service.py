@@ -1,3 +1,5 @@
+import pytest
+
 from src.application.station_service import StationService
 from src.DAOs.station.station_dao import StationDAO
 from src.domain.station.stations import Station
@@ -44,8 +46,5 @@ def test_get_stations_file_not_found():
     reader = FailingJSONFileReader(None)
     logger = DummyLogger()
     service = StationService(reader, logger)
-    try:
+    with pytest.raises(FileNotFoundError, match="^Stations file not found$"):
         service.get_stations()
-        assert False, "Expected FileNotFoundError"
-    except FileNotFoundError as e:
-        assert str(e) == "Stations file not found"

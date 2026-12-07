@@ -1,5 +1,5 @@
-from src.domain.tfl.arrivals.arrivals import ArrivalModel, ArrivalsList
 from src.DAOs.tfl.arrival_dao import ArrivalDAO
+from src.domain.tfl.arrivals.arrivals import ArrivalModel, ArrivalsList
 from src.test.utils.dummy_logger import DummyLogger
 
 

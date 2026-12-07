@@ -1,5 +1,5 @@
-from src.domain.rail.departures.departure_parts.aggregate import RailDepartureAggregate
 from src.DAOs.rail.departure_dao import DepartureDAO
+from src.domain.rail.departures.departure_parts.aggregate import RailDepartureAggregate
 
 
 class TestRailDepartureAggregate:

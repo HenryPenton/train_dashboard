@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
+
 from src.adapters.file_handlers.json.json_file_read import JSONFileReader
 from src.adapters.file_handlers.json.json_file_write import JSONFileWriter
 from src.application.schedule_service import ScheduleService
@@ -35,7 +36,7 @@ async def set_schedules(
         return JSONResponse(content={"status": "ok"})
     except Exception as e:
         logger.error(f"Error setting schedules: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/schedules", response_model=SchedulesDTO)
@@ -49,7 +50,9 @@ def get_schedules(
         return schedules
     except FileNotFoundError:
         logger.error("Schedules file not found")
-        raise HTTPException(status_code=404, detail="Schedules file not found")
+        raise HTTPException(
+            status_code=404, detail="Schedules file not found"
+        ) from None
     except Exception as e:
         logger.error(f"Error getting schedules: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e

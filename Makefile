@@ -33,11 +33,16 @@ test-api: ## Run api tests (pytest)
 test-push: ## Run push tests (pytest)
 	cd push && uv run pytest
 
-lint: ## Lint the app
+lint: ## Lint app (eslint, prettier check) and api/push (ruff)
 	pnpm --dir app lint
+	pnpm --dir app format:check
+	cd api && uv run ruff check . && uv run ruff format --check .
+	cd push && uv run ruff check . && uv run ruff format --check .
 
-format: ## Format the app (prettier)
+format: ## Format app (prettier) and api/push (ruff)
 	pnpm --dir app format
+	cd api && uv run ruff check --fix . && uv run ruff format .
+	cd push && uv run ruff check --fix . && uv run ruff format .
 
 version: ## Bump version (make version major|minor|patch), commit and tag vX.Y.Z
 	@test -n "$(BUMP)" || { echo "usage: make version major|minor|patch" >&2; exit 1; }

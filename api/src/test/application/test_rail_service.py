@@ -1,6 +1,8 @@
 import asyncio
 import unittest
 
+import pytest
+
 from src.application.rail_service import RailService
 from src.DAOs.rail.departure_dao import DepartureDAO
 
@@ -50,8 +52,5 @@ def test_get_departures():
 
 def test_get_departures_error():
     service = RailService(FailingRailClient())
-    try:
+    with pytest.raises(Exception, match="^Rail API error$"):
         asyncio.run(service.get_departures("origin", "destination"))
-        assert False, "Expected Exception"
-    except Exception as e:
-        assert str(e) == "Rail API error"

@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 from src.DAOs.rail.departure_dao import DepartureDAO
 
 DISPLAY_AS_MAP = {
@@ -13,7 +11,7 @@ DISPLAY_AS_MAP = {
 
 class RTTMapperV2:
     @staticmethod
-    def _extract_time(iso_datetime: Optional[str]) -> Optional[str]:
+    def _extract_time(iso_datetime: str | None) -> str | None:
         if not iso_datetime:
             return None
         try:
@@ -23,24 +21,24 @@ class RTTMapperV2:
             hh = time_part[0:2]
             mm = time_part[3:5]
             return f"{hh}{mm}"
-        except (IndexError, ValueError):
+        except IndexError, ValueError:
             return None
 
     @classmethod
-    def _extract_realtime(cls, temporal: dict) -> Optional[str]:
+    def _extract_realtime(cls, temporal: dict) -> str | None:
         return cls._extract_time(
             temporal.get("realtimeActual") or temporal.get("realtimeForecast")
         )
 
     @staticmethod
-    def _extract_platform(location_metadata: dict) -> Optional[str]:
+    def _extract_platform(location_metadata: dict) -> str | None:
         platform_data = location_metadata.get("platform", {})
         if not platform_data:
             return None
         return platform_data.get("actual") or platform_data.get("planned")
 
     @staticmethod
-    def _map_display_as(display_as: Optional[str]) -> Optional[str]:
+    def _map_display_as(display_as: str | None) -> str | None:
         if display_as is None:
             return None
         return DISPLAY_AS_MAP.get(display_as)
@@ -91,7 +89,7 @@ class RTTMapperV2:
         )
 
     @classmethod
-    def to_departure_dao_list(cls, response_json: dict) -> List[DepartureDAO]:
+    def to_departure_dao_list(cls, response_json: dict) -> list[DepartureDAO]:
         services = response_json.get("services", []) or []
         departures = []
         for service in services:

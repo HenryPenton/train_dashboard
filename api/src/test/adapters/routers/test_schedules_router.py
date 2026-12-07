@@ -1,7 +1,8 @@
 import pytest
-import src.adapters.routers.schedules_router as schedules_handler
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+
+import src.adapters.routers.schedules_router as schedules_handler
 
 
 class DummySchedulesService:

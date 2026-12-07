@@ -1,7 +1,7 @@
+from src.DAOs.rail.departure_dao import DepartureDAO
 from src.domain.rail.departures.departure_parts.departure_times import (
     RailDepartureTimes,
 )
-from src.DAOs.rail.departure_dao import DepartureDAO
 
 
 class TestRailDepartureTimes:

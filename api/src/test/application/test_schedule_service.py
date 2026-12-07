@@ -1,4 +1,6 @@
 import pytest
+from pydantic import ValidationError
+
 from src.application.schedule_service import ScheduleService
 from src.test.utils.dummy_logger import DummyLogger
 
@@ -106,7 +108,7 @@ def test_set_schedules_unhappy():
         reader=reader, writer=writer, schedules_path=dummy_path, logger=logger
     )
     # Should raise error due to missing required fields
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         service.set_schedules(invalid_schedules)
 
 

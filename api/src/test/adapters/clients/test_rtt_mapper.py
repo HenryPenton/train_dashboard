@@ -1,4 +1,6 @@
 import pytest
+from pydantic import ValidationError
+
 from src.adapters.clients.rtt_mapper import RTTMapper
 from src.DAOs.rail.departure_dao import DepartureDAO, DeparturesDAO
 
@@ -69,7 +71,7 @@ class TestToDepartureDao:
                 "platform": "5",
             },
         }
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             RTTMapper.to_departure_dao(service)
 
 

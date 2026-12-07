@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
+
 from src.adapters.file_handlers.json.json_file_read import JSONFileReader
 from src.adapters.file_handlers.json.json_file_write import JSONFileWriter
 from src.application.config_service import ConfigService
@@ -38,7 +39,7 @@ async def set_config(
         return JSONResponse(content={"status": "ok"})
     except Exception as e:
         logger.error("Error setting config")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/config", response_model=ConfigDTO)
@@ -52,7 +53,7 @@ def get_config(
         return config_data
     except FileNotFoundError:
         logger.error("Config file not found")
-        raise HTTPException(status_code=404, detail="Config file not found")
+        raise HTTPException(status_code=404, detail="Config file not found") from None
     except Exception as e:
         logger.error("Error getting config")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e

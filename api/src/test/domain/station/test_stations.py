@@ -1,5 +1,5 @@
 from src.DAOs.station.station_dao import StationDAO
-from src.domain.station.stations import Stations, Station
+from src.domain.station.stations import Station, Stations
 
 
 def test_station_model():

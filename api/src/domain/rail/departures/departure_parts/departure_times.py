@@ -1,10 +1,8 @@
-from typing import Optional
-
 from src.DAOs.rail.departure_dao import DepartureDAO
-from src.shared.utils.time import twenty_four_hour_string_to_minutes
 from src.shared.utils.check_group_of_properties_exist import (
     check_group_of_properties_exist,
 )
+from src.shared.utils.time import twenty_four_hour_string_to_minutes
 
 
 class RailDepartureTimes:
@@ -20,7 +18,7 @@ class RailDepartureTimes:
         self.arrival = self._get_arrival(service)
 
     @staticmethod
-    def _get_arrival(service: DepartureDAO) -> Optional[str]:
+    def _get_arrival(service: DepartureDAO) -> str | None:
         # Services starting at this station have no arrival.
         return service.realtimeArrival or service.gbttBookedArrival
 

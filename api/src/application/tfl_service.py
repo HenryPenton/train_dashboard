@@ -1,7 +1,7 @@
 from src.adapters.clients.tflclient import TFLClient
+from src.domain.tfl.arrivals.arrivals import ArrivalsList
 from src.domain.tfl.lines.lines import LineStatusModel, LineStatusModelList
 from src.domain.tfl.routes.routes import Route, RoutesList
-from src.domain.tfl.arrivals.arrivals import ArrivalsList
 
 
 class TFLService:

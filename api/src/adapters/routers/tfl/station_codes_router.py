@@ -1,8 +1,8 @@
+from enum import StrEnum
 from pathlib import Path
-from typing import Optional
-from enum import Enum
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+
 from src.adapters.file_handlers.json.generators.station_model_generator import (
     naptan_postprocess,
 )
@@ -12,7 +12,7 @@ from src.DTOs.station.station_dto import StationDTO
 from src.shared.logging.logger_utils import configure_logger, get_logger
 
 
-class StationType(str, Enum):
+class StationType(StrEnum):
     naptan = "naptan"
     tube = "tube"
 
@@ -51,4 +51,4 @@ def get_station_codes(
         ]
     except Exception as e:
         logger.error("Error getting station codes")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e

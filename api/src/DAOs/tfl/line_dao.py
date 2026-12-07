@@ -1,17 +1,16 @@
-from typing import List, Optional
 from pydantic import BaseModel
 
 
 class LineStatusDAO(BaseModel):
     statusSeverity: int
     statusSeverityDescription: str
-    reason: Optional[str] = None
+    reason: str | None = None
 
 
 class LineDAO(BaseModel):
     name: str
-    lineStatuses: List[LineStatusDAO]
+    lineStatuses: list[LineStatusDAO]
 
     @property
-    def line_statuses(self) -> List[LineStatusDAO]:
+    def line_statuses(self) -> list[LineStatusDAO]:
         return self.lineStatuses

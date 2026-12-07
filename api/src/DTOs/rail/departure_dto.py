@@ -1,10 +1,9 @@
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import BaseModel
 
 
-class DepartureStatus(str, Enum):
+class DepartureStatus(StrEnum):
     ON_TIME = "On time"
     LATE = "Late"
     EARLY = "Early"
@@ -16,7 +15,7 @@ class DepartureDTO(BaseModel):
     delay: int
     status: DepartureStatus
     actual: str
-    arrival: Optional[str] = None
+    arrival: str | None = None
     origin: str
     destination: str
     platform: str

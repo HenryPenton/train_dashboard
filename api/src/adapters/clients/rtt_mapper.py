@@ -1,5 +1,3 @@
-from typing import List
-
 from src.DAOs.rail.departure_dao import DepartureDAO, DeparturesDAO
 
 
@@ -20,7 +18,7 @@ class RTTMapper:
         return service.get("serviceType", "") == "train"
 
     @classmethod
-    def to_departure_dao_list(cls, response_json: dict) -> List[DepartureDAO]:
+    def to_departure_dao_list(cls, response_json: dict) -> list[DepartureDAO]:
         departures_dao = cls.to_departures_dao(response_json)
         departures = []
         for service in departures_dao.services:

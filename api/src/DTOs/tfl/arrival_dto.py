@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from typing import Optional, Dict, List
 
 
 class ArrivalDTO(BaseModel):
@@ -10,15 +9,15 @@ class ArrivalDTO(BaseModel):
     timeToStation: int
     expectedArrival: str
     towards: str
-    currentLocation: Optional[str] = None
-    destinationName: Optional[str] = None
-    direction: Optional[str] = None
+    currentLocation: str | None = None
+    destinationName: str | None = None
+    direction: str | None = None
 
 
 class LineArrivalsDTO(BaseModel):
     lineName: str
-    arrivals: Dict[str, List[ArrivalDTO]]
+    arrivals: dict[str, list[ArrivalDTO]]
 
 
 class StationArrivalsDTO(BaseModel):
-    lines: Dict[str, LineArrivalsDTO]
+    lines: dict[str, LineArrivalsDTO]

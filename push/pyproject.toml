@@ -18,12 +18,20 @@ dev = [
     "pytest",
     "pytest-asyncio",
     "pytest-cov",
+    "ruff>=0.17.6",
 ]
 
 [tool.uv]
 package = false
 # Supply-chain cooloff: only resolve package versions published at least 7 days ago
 exclude-newer = "7 days"
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+# Explicit list: ruff's default set is much broader than we want to gate on
+select = ["E4", "E7", "E9", "F", "B", "SIM", "UP", "I"]
 
 [tool.coverage.run]
 omit = ["*test*", "*__init__*.py"]

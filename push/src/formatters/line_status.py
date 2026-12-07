@@ -1,9 +1,7 @@
-from typing import List
-
 from src.models.models import TubeLineStatus
 
 
-def format_line_status_markdown(line_statuses: List[TubeLineStatus]):
+def format_line_status_markdown(line_statuses: list[TubeLineStatus]):
     if not line_statuses:
         return "No line status data found."
 

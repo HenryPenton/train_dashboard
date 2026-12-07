@@ -1,11 +1,12 @@
 import pytest
+
 from src.adapters.clients.tflclient import (
     TFLClient,
     TFLClientError,
 )
+from src.DAOs.tfl.arrival_dao import ArrivalDAO
 from src.DAOs.tfl.line_dao import LineDAO
 from src.DAOs.tfl.route_dao import JourneyDAO
-from src.DAOs.tfl.arrival_dao import ArrivalDAO
 
 
 class MockAsyncClient:

@@ -1,7 +1,8 @@
+import httpx
+
+from src.DAOs.tfl.arrival_dao import ArrivalDAO
 from src.DAOs.tfl.line_dao import LineDAO
 from src.DAOs.tfl.route_dao import JourneyDAO
-from src.DAOs.tfl.arrival_dao import ArrivalDAO
-import httpx
 
 
 class TFLClientError(Exception):
@@ -27,7 +28,7 @@ class TFLClient:
                 journeys.append(journey_dao)
             return journeys
         except Exception as e:
-            raise TFLClientError(f"TFLClient failed: {str(e)}")
+            raise TFLClientError(f"TFLClient failed: {str(e)}") from e
 
     async def get_all_lines_status(self) -> list[LineDAO]:
         url = (
@@ -39,7 +40,7 @@ class TFLClient:
             data = response.json()
             return [LineDAO(**line) for line in data]
         except Exception as e:
-            raise TFLClientError(f"TFLClient failed: {str(e)}")
+            raise TFLClientError(f"TFLClient failed: {str(e)}") from e
 
     async def get_arrivals_at_station(self, station_id: str) -> list[ArrivalDAO]:
         url = f"{self.api_root}/StopPoint/{station_id}/Arrivals"
@@ -50,4 +51,4 @@ class TFLClient:
 
             return [ArrivalDAO(**arrival) for arrival in data]
         except Exception as e:
-            raise TFLClientError(f"TFLClient failed: {str(e)}")
+            raise TFLClientError(f"TFLClient failed: {str(e)}") from e

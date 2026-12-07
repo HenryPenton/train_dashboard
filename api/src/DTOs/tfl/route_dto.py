@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 from pydantic import BaseModel
 
 
@@ -14,5 +12,5 @@ class RouteLegDTO(BaseModel):
 class RouteDTO(BaseModel):
     duration: int
     arrival: str
-    legs: List[RouteLegDTO]
-    fare: Optional[int]
+    legs: list[RouteLegDTO]
+    fare: int | None

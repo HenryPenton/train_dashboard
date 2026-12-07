@@ -1,7 +1,8 @@
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+
 import src.adapters.routers.config_router as config_handler
-import pytest
 
 
 class DummyConfigService:
@@ -23,7 +24,7 @@ def test_app():
 
 
 def test_get_config_service_returns_instance():
-    from src.adapters.routers.config_router import get_config_service, ConfigService
+    from src.adapters.routers.config_router import ConfigService, get_config_service
 
     service = get_config_service()
     assert isinstance(service, ConfigService)
@@ -117,6 +118,7 @@ def test_get_config_without_theme_defaults_to_dark(tmp_path):
     """An existing config.json written before themes existed still loads."""
     import json
     import logging
+
     from src.adapters.file_handlers.json.json_file_read import JSONFileReader
     from src.adapters.file_handlers.json.json_file_write import JSONFileWriter
     from src.DAOs.config.config_dao import ConfigDAO
@@ -154,6 +156,7 @@ def test_get_config_without_time_display_defaults_to_departure(tmp_path):
     """An existing config.json written before time_display existed still loads."""
     import json
     import logging
+
     from src.adapters.file_handlers.json.json_file_read import JSONFileReader
     from src.adapters.file_handlers.json.json_file_write import JSONFileWriter
     from src.DAOs.config.config_dao import ConfigDAO

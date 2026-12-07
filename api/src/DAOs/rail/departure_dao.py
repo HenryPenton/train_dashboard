@@ -1,4 +1,4 @@
-from typing import List, Optional, Literal
+from typing import Literal
 
 from pydantic import BaseModel, field_validator
 
@@ -8,16 +8,16 @@ class Location(BaseModel):
 
 
 class DepartureDAO(BaseModel):
-    origin: List[Location] = []
-    destination: List[Location] = []
+    origin: list[Location] = []
+    destination: list[Location] = []
     gbttBookedDeparture: str
     serviceUid: str
     runDate: str
-    realtimeDeparture: Optional[str] = None
-    gbttBookedArrival: Optional[str] = None
-    realtimeArrival: Optional[str] = None
-    platform: Optional[str] = None
-    displayAs: Optional[
+    realtimeDeparture: str | None = None
+    gbttBookedArrival: str | None = None
+    realtimeArrival: str | None = None
+    platform: str | None = None
+    displayAs: (
         Literal[
             "CALL",
             "PASS",
@@ -28,15 +28,16 @@ class DepartureDAO(BaseModel):
             "CANCELLED_CALL",
             "CANCELLED_PASS",
         ]
-    ] = None
-    locations: List[dict] = []  # Service locations from RTT API
+        | None
+    ) = None
+    locations: list[dict] = []  # Service locations from RTT API
 
     @property
-    def origins(self) -> List[str]:
+    def origins(self) -> list[str]:
         return [o.description for o in self.origin]
 
     @property
-    def destinations(self) -> List[str]:
+    def destinations(self) -> list[str]:
         return [d.description for d in self.destination]
 
     @property
@@ -44,12 +45,12 @@ class DepartureDAO(BaseModel):
         return self.gbttBookedDeparture
 
     @property
-    def real_departure(self) -> Optional[str]:
+    def real_departure(self) -> str | None:
         return self.realtimeDeparture
 
 
 class DeparturesDAO(BaseModel):
-    services: List[dict] = []
+    services: list[dict] = []
 
     @field_validator("services", mode="before")
     @classmethod

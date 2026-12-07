@@ -1,9 +1,11 @@
 import asyncio
 
+import pytest
+
 from src.application.tfl_service import TFLService
+from src.DAOs.tfl.arrival_dao import ArrivalDAO
 from src.DAOs.tfl.line_dao import LineDAO
 from src.DAOs.tfl.route_dao import JourneyDAO
-from src.DAOs.tfl.arrival_dao import ArrivalDAO
 from src.test.utils.dummy_logger import DummyLogger
 
 
@@ -93,11 +95,8 @@ def test_get_line_status():
 def test_get_line_status_error():
     logger = DummyLogger()
     service = TFLService(FailingTflClient(), logger=logger)
-    try:
+    with pytest.raises(Exception, match="^TFL API error$"):
         asyncio.run(service.get_line_statuses())
-        assert False, "Expected Exception"
-    except Exception as e:
-        assert str(e) == "TFL API error"
 
 
 def test_get_best_route():
@@ -123,11 +122,8 @@ def test_get_best_route():
 def test_get_best_route_error():
     logger = DummyLogger()
     service = TFLService(FailingTflClient(), logger=logger)
-    try:
+    with pytest.raises(Exception, match="^TFL route error$"):
         asyncio.run(service.get_best_route("Oxford Circus", "Liverpool Street"))
-        assert False, "Expected Exception"
-    except Exception as e:
-        assert str(e) == "TFL route error"
 
 
 def test_get_arrivals_by_line():
@@ -162,8 +158,5 @@ def test_get_arrivals_by_line():
 def test_get_arrivals_by_line_error():
     logger = DummyLogger()
     service = TFLService(FailingTflClient(), logger=logger)
-    try:
+    with pytest.raises(Exception, match="^TFL arrivals error$"):
         asyncio.run(service.get_arrivals_by_line("940GZZLUPAC"))
-        assert False, "Expected Exception"
-    except Exception as e:
-        assert str(e) == "TFL arrivals error"

@@ -14,6 +14,6 @@ def test_write_json_writes_file():
         writer.write_json(data)
 
         # Read back the file and check contents
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             loaded = json.load(f)
         assert loaded == data

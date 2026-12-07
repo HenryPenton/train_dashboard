@@ -1,4 +1,5 @@
-from typing import List, Literal
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -38,9 +39,9 @@ class TflLineStatusDTO(BaseModel):
 
 
 class ConfigDTO(BaseModel):
-    tfl_best_routes: List[TubeRouteDTO] = []
-    rail_departures: List[RailDepartureDTO] = []
-    tube_departures: List[TubeDepartureDTO] = []
+    tfl_best_routes: list[TubeRouteDTO] = []
+    rail_departures: list[RailDepartureDTO] = []
+    tube_departures: list[TubeDepartureDTO] = []
     tfl_line_status: TflLineStatusDTO = TflLineStatusDTO()
     refresh_timer: int = 300
     theme: Literal["dark", "light", "retro"] = "dark"

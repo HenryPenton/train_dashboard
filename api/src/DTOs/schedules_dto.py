@@ -1,5 +1,3 @@
-from typing import List, Union
-
 from pydantic import BaseModel
 
 
@@ -30,6 +28,4 @@ class TubeLineStatusScheduleDTO(ScheduleBaseDTO):
 
 
 class SchedulesDTO(BaseModel):
-    schedules: List[
-        Union[BestRouteScheduleDTO, RailScheduleDTO, TubeLineStatusScheduleDTO]
-    ]
+    schedules: list[BestRouteScheduleDTO | RailScheduleDTO | TubeLineStatusScheduleDTO]

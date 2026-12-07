@@ -1,13 +1,14 @@
+from datetime import UTC, datetime
+
 import pytest
-from datetime import datetime, timezone, timedelta
+
 from src.adapters.clients.rttclient_v2 import (
+    LOCATION_URL,
+    TOKEN_EXCHANGE_URL,
     RTTClientV2,
     RTTClientV2Error,
-    TOKEN_EXCHANGE_URL,
-    LOCATION_URL,
 )
 from src.DAOs.rail.departure_dao import DepartureDAO
-
 
 FUTURE_EXPIRY = "2099-01-01T00:00:00Z"
 PAST_EXPIRY = "2000-01-01T00:00:00Z"
@@ -148,7 +149,7 @@ async def test_refreshes_expired_access_token():
     client = RTTClientV2(mock_http)
     # Simulate a previously cached but expired token
     client._access_token = "old-token"
-    client._token_valid_until = datetime(2000, 1, 1, tzinfo=timezone.utc)
+    client._token_valid_until = datetime(2000, 1, 1, tzinfo=UTC)
 
     await client.get_departures("EDB", "GLQ")
 
