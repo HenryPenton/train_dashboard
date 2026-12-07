@@ -1,6 +1,11 @@
 import pytest
 from datetime import datetime, timezone, timedelta
-from src.adapters.clients.rttclient_v2 import RTTClientV2, RTTClientV2Error, TOKEN_EXCHANGE_URL, LOCATION_URL
+from src.adapters.clients.rttclient_v2 import (
+    RTTClientV2,
+    RTTClientV2Error,
+    TOKEN_EXCHANGE_URL,
+    LOCATION_URL,
+)
 from src.DAOs.rail.departure_dao import DepartureDAO
 
 
@@ -43,7 +48,9 @@ class MockAsyncClient:
 
 
 def _token_response(expiry=FUTURE_EXPIRY):
-    return MockResponse(json_data={"token": ACCESS_TOKEN, "validUntil": expiry, "entitlements": []})
+    return MockResponse(
+        json_data={"token": ACCESS_TOKEN, "validUntil": expiry, "entitlements": []}
+    )
 
 
 def _make_v2_service(**overrides):
@@ -80,7 +87,9 @@ async def test_get_departures_success():
         "systemStatus": {"realtimeNetworkRail": "OK", "rttCore": "OK"},
         "services": [_make_v2_service()],
     }
-    mock_http = MockAsyncClient(_token_response(), MockResponse(json_data=location_json))
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data=location_json)
+    )
     result = await RTTClientV2(mock_http).get_departures("EDB", "GLQ")
 
     assert len(result) == 1
@@ -95,7 +104,9 @@ async def test_get_departures_success():
 @pytest.mark.asyncio
 async def test_exchanges_refresh_token_before_request(monkeypatch):
     monkeypatch.setenv("RTT_API_BEARER_TOKEN", "my-refresh-token")
-    mock_http = MockAsyncClient(_token_response(), MockResponse(json_data={"services": []}))
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data={"services": []})
+    )
     await RTTClientV2(mock_http).get_departures("EDB", "GLQ")
 
     token_call = mock_http.calls[0]
@@ -105,7 +116,9 @@ async def test_exchanges_refresh_token_before_request(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_uses_access_token_for_location_request():
-    mock_http = MockAsyncClient(_token_response(), MockResponse(json_data={"services": []}))
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data={"services": []})
+    )
     await RTTClientV2(mock_http).get_departures("EDB", "GLQ")
 
     location_call = mock_http.calls[1]
@@ -116,7 +129,9 @@ async def test_uses_access_token_for_location_request():
 
 @pytest.mark.asyncio
 async def test_caches_access_token_across_requests():
-    mock_http = MockAsyncClient(_token_response(), MockResponse(json_data={"services": []}))
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data={"services": []})
+    )
     client = RTTClientV2(mock_http)
     await client.get_departures("EDB", "GLQ")
     await client.get_departures("EDB", "GLQ")
@@ -127,7 +142,9 @@ async def test_caches_access_token_across_requests():
 
 @pytest.mark.asyncio
 async def test_refreshes_expired_access_token():
-    mock_http = MockAsyncClient(_token_response(PAST_EXPIRY), MockResponse(json_data={"services": []}))
+    mock_http = MockAsyncClient(
+        _token_response(PAST_EXPIRY), MockResponse(json_data={"services": []})
+    )
     client = RTTClientV2(mock_http)
     # Simulate a previously cached but expired token
     client._access_token = "old-token"
@@ -146,10 +163,14 @@ async def test_token_exchange_failure_raises_error():
     class FailTokenResponse(MockResponse):
         def raise_for_status(self):
             mock_req = httpx.Request("GET", TOKEN_EXCHANGE_URL)
-            mock_resp = httpx.Response(401, request=mock_req, text='{"error":"Invalid token"}')
+            mock_resp = httpx.Response(
+                401, request=mock_req, text='{"error":"Invalid token"}'
+            )
             raise httpx.HTTPStatusError("401", request=mock_req, response=mock_resp)
 
-    mock_http = MockAsyncClient(FailTokenResponse(), MockResponse(json_data={"services": []}))
+    mock_http = MockAsyncClient(
+        FailTokenResponse(), MockResponse(json_data={"services": []})
+    )
     with pytest.raises(RTTClientV2Error) as exc:
         await RTTClientV2(mock_http).get_departures("EDB", "GLQ")
     assert "token exchange failed" in str(exc.value)
@@ -177,7 +198,9 @@ async def test_filters_non_train_services():
     bus_service = _make_v2_service()
     bus_service["scheduleMetadata"]["modeType"] = "BUS"
     location_json = {"services": [_make_v2_service(), bus_service]}
-    mock_http = MockAsyncClient(_token_response(), MockResponse(json_data=location_json))
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data=location_json)
+    )
     result = await RTTClientV2(mock_http).get_departures("EDB", "GLQ")
 
     assert len(result) == 1

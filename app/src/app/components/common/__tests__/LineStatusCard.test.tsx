@@ -110,7 +110,8 @@ describe("LineStatusCard", () => {
 
   it("passes reason to StatusBadge components when provided", () => {
     const testName = "Central Line";
-    const testReason = "Central Line: Minor delays due to an earlier signal failure.";
+    const testReason =
+      "Central Line: Minor delays due to an earlier signal failure.";
     const testStatuses = [{ status: "Minor Delays", reason: testReason }];
     const testSeverity = 6;
 
@@ -147,7 +148,10 @@ describe("LineStatusCard", () => {
     const testName = "Northern Line";
     const testStatuses = [
       { status: "Minor Delays", reason: "Signal failure at Camden" },
-      { status: "Part Suspended", reason: "Engineering works between Moorgate and Kennington" },
+      {
+        status: "Part Suspended",
+        reason: "Engineering works between Moorgate and Kennington",
+      },
     ];
     const testSeverity = 4;
 
@@ -161,7 +165,13 @@ describe("LineStatusCard", () => {
 
     const statusBadges = screen.getAllByTestId("status-badge");
     expect(statusBadges).toHaveLength(2);
-    expect(statusBadges[0]).toHaveAttribute("data-reason", "Signal failure at Camden");
-    expect(statusBadges[1]).toHaveAttribute("data-reason", "Engineering works between Moorgate and Kennington");
+    expect(statusBadges[0]).toHaveAttribute(
+      "data-reason",
+      "Signal failure at Camden",
+    );
+    expect(statusBadges[1]).toHaveAttribute(
+      "data-reason",
+      "Engineering works between Moorgate and Kennington",
+    );
   });
 });

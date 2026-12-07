@@ -28,8 +28,8 @@ class DummySchedulesService:
 def test_app():
     app = FastAPI()
     app.include_router(schedules_handler.router)
-    app.dependency_overrides[schedules_handler.get_schedules_service] = (
-        lambda: DummySchedulesService()
+    app.dependency_overrides[schedules_handler.get_schedules_service] = lambda: (
+        DummySchedulesService()
     )
     return TestClient(app)
 
@@ -91,8 +91,8 @@ def test_get_schedules_not_found():
 
     app = FastAPI()
     app.include_router(schedules_handler.router)
-    app.dependency_overrides[schedules_handler.get_schedules_service] = (
-        lambda: FailingSchedulesService()
+    app.dependency_overrides[schedules_handler.get_schedules_service] = lambda: (
+        FailingSchedulesService()
     )
     client = TestClient(app)
     response = client.get("/schedules")
@@ -112,8 +112,8 @@ def test_set_schedules_error():
 
     app = FastAPI()
     app.include_router(schedules_handler.router)
-    app.dependency_overrides[schedules_handler.get_schedules_service] = (
-        lambda: FailingSchedulesService()
+    app.dependency_overrides[schedules_handler.get_schedules_service] = lambda: (
+        FailingSchedulesService()
     )
     client = TestClient(app)
     payload = {
@@ -144,8 +144,8 @@ def test_get_schedules_raises_exception():
 
     app = FastAPI()
     app.include_router(schedules_handler.router)
-    app.dependency_overrides[schedules_handler.get_schedules_service] = (
-        lambda: FailingSchedulesService()
+    app.dependency_overrides[schedules_handler.get_schedules_service] = lambda: (
+        FailingSchedulesService()
     )
     client = TestClient(app)
     response = client.get("/schedules")

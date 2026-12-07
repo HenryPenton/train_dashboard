@@ -18,18 +18,18 @@ class DummyStationService:
 
     def get_stations(self):
         return [
-            type('Station', (), {"naptanID": "id1", "commonName": "Alpha"})(),
-            type('Station', (), {"naptanID": "id2", "commonName": "Beta"})(),
+            type("Station", (), {"naptanID": "id1", "commonName": "Alpha"})(),
+            type("Station", (), {"naptanID": "id2", "commonName": "Beta"})(),
         ]
 
 
 def test_get_station_codes():
     app = FastAPI()
     app.include_router(station_codes_handler.router)
-    
+
     def mock_service():
         return DummyStationService(None, None)
-    
+
     app.dependency_overrides[station_codes_handler.get_station_service] = mock_service
     client = TestClient(app)
 
@@ -44,10 +44,10 @@ def test_get_station_codes():
 def test_get_station_codes_tube():
     app = FastAPI()
     app.include_router(station_codes_handler.router)
-    
+
     def mock_service():
         return DummyStationService(None, None)
-    
+
     app.dependency_overrides[station_codes_handler.get_station_service] = mock_service
     client = TestClient(app)
 
@@ -72,19 +72,21 @@ def test_get_station_codes_error():
     class FailingStationService:
         def __init__(self, reader, logger):
             pass
-        
+
         def get_stations(self):
             raise Exception("fail")
 
     app = FastAPI()
     app.include_router(station_codes_handler.router)
-    
+
     def mock_failing_service():
         return FailingStationService(None, None)
-    
-    app.dependency_overrides[station_codes_handler.get_station_service] = mock_failing_service
+
+    app.dependency_overrides[station_codes_handler.get_station_service] = (
+        mock_failing_service
+    )
     client = TestClient(app)
-    
+
     response = client.get("/tfl/station-codes")
     assert response.status_code == 500
     assert "detail" in response.json()

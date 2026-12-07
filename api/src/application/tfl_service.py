@@ -24,7 +24,9 @@ class TFLService:
         self.logger.info("Requesting all TfL line statuses")
         status_DAOs = await self.client.get_all_lines_status()
         self.logger.debug(f"Received {len(status_DAOs)} line status DAOs")
-        model_list = LineStatusModelList(status_DAOs, logger=self.logger).get_line_statuses()
+        model_list = LineStatusModelList(
+            status_DAOs, logger=self.logger
+        ).get_line_statuses()
         self.logger.info("Returning line statuses")
         return model_list
 

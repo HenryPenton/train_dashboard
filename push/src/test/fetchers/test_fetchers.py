@@ -65,7 +65,11 @@ def test_fetch_tube_line_statuses():
     ):
         mock_resp = MagicMock()
         mock_resp.json.return_value = [
-            {"name": "Central", "statuses": [{"status": "Good Service", "reason": None}], "statusSeverity": 10}
+            {
+                "name": "Central",
+                "statuses": [{"status": "Good Service", "reason": None}],
+                "statusSeverity": 10,
+            }
         ]
         mock_resp.raise_for_status.return_value = None
         mock_get.return_value = mock_resp

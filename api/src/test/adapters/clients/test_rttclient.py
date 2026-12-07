@@ -119,7 +119,7 @@ async def test_get_departures_invalid_model():
                 "locationDetail": {
                     # Invalid: missing 'origin', 'destination', and 'gbttBookedDeparture'
                     "platform": "?",
-                }
+                },
             },
         ]
     }

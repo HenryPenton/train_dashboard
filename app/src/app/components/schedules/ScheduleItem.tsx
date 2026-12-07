@@ -111,9 +111,7 @@ export default function ScheduleItem({
           />
 
           {/* Station/Place info (read-only) */}
-          <div className="text-fg-soft">
-            {getScheduleDescription(schedule)}
-          </div>
+          <div className="text-fg-soft">{getScheduleDescription(schedule)}</div>
 
           {/* Edit mode buttons */}
           <div className="flex gap-2">

@@ -16,8 +16,8 @@ class DummyConfigService:
 def test_app():
     app = FastAPI()
     app.include_router(config_handler.router)
-    app.dependency_overrides[config_handler.get_config_service] = (
-        lambda: DummyConfigService()
+    app.dependency_overrides[config_handler.get_config_service] = lambda: (
+        DummyConfigService()
     )
     return TestClient(app)
 
@@ -38,7 +38,12 @@ def test_get_config_success(test_app):
         "refresh_timer": 300,
         "tfl_best_routes": [],
         "tube_departures": [],
-        "tfl_line_status": {"enabled": False, "col_2_position": 1, "col_3_position": 1, "importance": 1},
+        "tfl_line_status": {
+            "enabled": False,
+            "col_2_position": 1,
+            "col_3_position": 1,
+            "importance": 1,
+        },
         "theme": "dark",
         "time_display": "departure",
     }
@@ -61,8 +66,8 @@ def test_get_config_not_found():
 
     app = FastAPI()
     app.include_router(config_handler.router)
-    app.dependency_overrides[config_handler.get_config_service] = (
-        lambda: FailingConfigService()
+    app.dependency_overrides[config_handler.get_config_service] = lambda: (
+        FailingConfigService()
     )
     client = TestClient(app)
     response = client.get("/config")
@@ -80,8 +85,8 @@ def test_set_config_error():
 
     app = FastAPI()
     app.include_router(config_handler.router)
-    app.dependency_overrides[config_handler.get_config_service] = (
-        lambda: FailingConfigService()
+    app.dependency_overrides[config_handler.get_config_service] = lambda: (
+        FailingConfigService()
     )
     client = TestClient(app)
     response = client.post("/config", json={"bad": "data"})
@@ -99,8 +104,8 @@ def test_get_config_raises_exception():
 
     app = FastAPI()
     app.include_router(config_handler.router)
-    app.dependency_overrides[config_handler.get_config_service] = (
-        lambda: FailingConfigService()
+    app.dependency_overrides[config_handler.get_config_service] = lambda: (
+        FailingConfigService()
     )
     client = TestClient(app)
     response = client.get("/config")
@@ -121,8 +126,8 @@ def test_get_config_without_theme_defaults_to_dark(tmp_path):
 
     app = FastAPI()
     app.include_router(config_handler.router)
-    app.dependency_overrides[config_handler.get_config_service] = (
-        lambda: config_handler.ConfigService(
+    app.dependency_overrides[config_handler.get_config_service] = lambda: (
+        config_handler.ConfigService(
             reader=JSONFileReader[ConfigDAO](config_path),
             writer=JSONFileWriter(config_path),
             config_path=config_path,
@@ -158,8 +163,8 @@ def test_get_config_without_time_display_defaults_to_departure(tmp_path):
 
     app = FastAPI()
     app.include_router(config_handler.router)
-    app.dependency_overrides[config_handler.get_config_service] = (
-        lambda: config_handler.ConfigService(
+    app.dependency_overrides[config_handler.get_config_service] = lambda: (
+        config_handler.ConfigService(
             reader=JSONFileReader[ConfigDAO](config_path),
             writer=JSONFileWriter(config_path),
             config_path=config_path,

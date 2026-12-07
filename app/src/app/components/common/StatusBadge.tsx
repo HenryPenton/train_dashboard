@@ -11,7 +11,10 @@ type StatusBadgeProps = {
   reason?: string | null;
 };
 
-function useModal(hasReason: boolean, badgeRef: React.RefObject<HTMLDivElement | null>) {
+function useModal(
+  hasReason: boolean,
+  badgeRef: React.RefObject<HTMLDivElement | null>,
+) {
   const [isOpen, setIsOpen] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -177,7 +180,7 @@ export default function StatusBadge({
         className={badgeClassName}
         role="status"
         aria-label={ariaLabel}
-        title={hasReason ? reason ?? undefined : undefined}
+        title={hasReason ? (reason ?? undefined) : undefined}
         onClick={hasReason ? open : undefined}
         tabIndex={hasReason ? 0 : undefined}
         onKeyDown={hasReason ? handleBadgeKeyDown : undefined}

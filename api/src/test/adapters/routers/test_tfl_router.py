@@ -91,7 +91,11 @@ def test_get_line_status():
     response = client.get("/tfl/line-status")
     assert response.status_code == 200
     assert response.json() == [
-        {"name": "Central", "statuses": [{"status": "Good Service", "reason": None}], "statusSeverity": 10}
+        {
+            "name": "Central",
+            "statuses": [{"status": "Good Service", "reason": None}],
+            "statusSeverity": 10,
+        }
     ]
 
 

@@ -7,7 +7,10 @@ interface ItemListProps<T> {
   onUpdateColumnPositions: (index: number, col2: number, col3: number) => void;
   onUpdateImportance: (index: number, importance: number) => void;
   onRemoveItem: (index: number) => void;
-  getColumnPositions: (item: T) => { col_2_position: number; col_3_position: number };
+  getColumnPositions: (item: T) => {
+    col_2_position: number;
+    col_3_position: number;
+  };
   getImportance: (item: T) => number | undefined;
   totalItems: number;
 }
@@ -55,18 +58,17 @@ export default function ItemList<T>({
       {items.map((item, index) => {
         const positions = getColumnPositions(item);
         return (
-          <div
-            key={index}
-            className="p-3 bg-surface-2 rounded space-y-3"
-          >
+          <div key={index} className="p-3 bg-surface-2 rounded space-y-3">
             {/* Title and Remove Button */}
             <div className="flex items-center justify-between">
-              <div className="flex-1 min-w-0">{renderItemContent(item, index)}</div>
+              <div className="flex-1 min-w-0">
+                {renderItemContent(item, index)}
+              </div>
               <Button variant="danger" onClick={() => onRemoveItem(index)}>
                 Remove
               </Button>
             </div>
-            
+
             {/* Dropdowns */}
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1">
@@ -75,7 +77,11 @@ export default function ItemList<T>({
                   value={positions.col_2_position.toString()}
                   onChange={(e) => {
                     const col2 = parseInt(e.target.value) || 1;
-                    onUpdateColumnPositions(index, col2, positions.col_3_position);
+                    onUpdateColumnPositions(
+                      index,
+                      col2,
+                      positions.col_3_position,
+                    );
                   }}
                   options={col2Options}
                 />
@@ -86,7 +92,11 @@ export default function ItemList<T>({
                   value={positions.col_3_position.toString()}
                   onChange={(e) => {
                     const col3 = parseInt(e.target.value) || 1;
-                    onUpdateColumnPositions(index, positions.col_2_position, col3);
+                    onUpdateColumnPositions(
+                      index,
+                      positions.col_2_position,
+                      col3,
+                    );
                   }}
                   options={col3Options}
                 />

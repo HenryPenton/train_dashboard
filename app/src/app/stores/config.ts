@@ -62,15 +62,39 @@ export type ConfigState = {
 export type ConfigActions = {
   fetchConfig: () => Promise<void>;
   forceRefresh: () => void;
-  addRoute: (route: Omit<BestRoute, "col_2_position" | "col_3_position" | "importance">) => void;
-  addDeparture: (departure: Omit<DepartureConfig, "col_2_position" | "col_3_position" | "importance">) => void;
-  addTubeDeparture: (departure: Omit<TubeDeparture, "col_2_position" | "col_3_position" | "importance">) => void;
+  addRoute: (
+    route: Omit<BestRoute, "col_2_position" | "col_3_position" | "importance">,
+  ) => void;
+  addDeparture: (
+    departure: Omit<
+      DepartureConfig,
+      "col_2_position" | "col_3_position" | "importance"
+    >,
+  ) => void;
+  addTubeDeparture: (
+    departure: Omit<
+      TubeDeparture,
+      "col_2_position" | "col_3_position" | "importance"
+    >,
+  ) => void;
   removeRoute: (index: number) => void;
   removeDeparture: (index: number) => void;
   removeTubeDeparture: (index: number) => void;
-  updateRouteColumnPositions: (index: number, col2: number, col3: number) => void;
-  updateDepartureColumnPositions: (index: number, col2: number, col3: number) => void;
-  updateTubeDepartureColumnPositions: (index: number, col2: number, col3: number) => void;
+  updateRouteColumnPositions: (
+    index: number,
+    col2: number,
+    col3: number,
+  ) => void;
+  updateDepartureColumnPositions: (
+    index: number,
+    col2: number,
+    col3: number,
+  ) => void;
+  updateTubeDepartureColumnPositions: (
+    index: number,
+    col2: number,
+    col3: number,
+  ) => void;
   updateTflLineStatusColumnPositions: (col2: number, col3: number) => void;
   updateRouteImportance: (index: number, importance: number) => void;
   updateDepartureImportance: (index: number, importance: number) => void;
@@ -91,7 +115,12 @@ export const initConfigStore = (): ConfigState => {
       tfl_best_routes: [],
       rail_departures: [],
       tube_departures: [],
-      tfl_line_status: { enabled: false, col_2_position: 1, col_3_position: 1, importance: 1 },
+      tfl_line_status: {
+        enabled: false,
+        col_2_position: 1,
+        col_3_position: 1,
+        importance: 1,
+      },
       refresh_timer: APP_CONSTANTS.DEFAULT_REFRESH_TIMER,
       theme: DEFAULT_THEME,
       time_display: DEFAULT_TIME_DISPLAY,
@@ -105,7 +134,12 @@ export const defaultInitState: ConfigState = {
     tfl_best_routes: [],
     rail_departures: [],
     tube_departures: [],
-    tfl_line_status: { enabled: false, col_2_position: 1, col_3_position: 1, importance: 1 },
+    tfl_line_status: {
+      enabled: false,
+      col_2_position: 1,
+      col_3_position: 1,
+      importance: 1,
+    },
     refresh_timer: APP_CONSTANTS.DEFAULT_REFRESH_TIMER,
     theme: DEFAULT_THEME,
     time_display: DEFAULT_TIME_DISPLAY,
@@ -143,7 +177,12 @@ export const createConfigStore = (
     },
     addRoute: (route) => {
       const state = get();
-      const newRoute = { ...route, col_2_position: 1, col_3_position: 1, importance: 1 };
+      const newRoute = {
+        ...route,
+        col_2_position: 1,
+        col_3_position: 1,
+        importance: 1,
+      };
       set({
         config: {
           ...state.config,
@@ -153,7 +192,12 @@ export const createConfigStore = (
     },
     addDeparture: (departure) => {
       const state = get();
-      const newDeparture = { ...departure, col_2_position: 1, col_3_position: 1, importance: 1 };
+      const newDeparture = {
+        ...departure,
+        col_2_position: 1,
+        col_3_position: 1,
+        importance: 1,
+      };
       set({
         config: {
           ...state.config,
@@ -163,7 +207,12 @@ export const createConfigStore = (
     },
     addTubeDeparture: (departure) => {
       const state = get();
-      const newDeparture = { ...departure, col_2_position: 1, col_3_position: 1, importance: 1 };
+      const newDeparture = {
+        ...departure,
+        col_2_position: 1,
+        col_3_position: 1,
+        importance: 1,
+      };
       set({
         config: {
           ...state.config,
@@ -207,7 +256,11 @@ export const createConfigStore = (
     updateRouteColumnPositions: (index, col2, col3) => {
       const state = get();
       const routes = [...state.config.tfl_best_routes];
-      routes[index] = { ...routes[index], col_2_position: col2, col_3_position: col3 };
+      routes[index] = {
+        ...routes[index],
+        col_2_position: col2,
+        col_3_position: col3,
+      };
       set({
         config: {
           ...state.config,
@@ -218,7 +271,11 @@ export const createConfigStore = (
     updateDepartureColumnPositions: (index, col2, col3) => {
       const state = get();
       const departures = [...state.config.rail_departures];
-      departures[index] = { ...departures[index], col_2_position: col2, col_3_position: col3 };
+      departures[index] = {
+        ...departures[index],
+        col_2_position: col2,
+        col_3_position: col3,
+      };
       set({
         config: {
           ...state.config,
@@ -229,7 +286,11 @@ export const createConfigStore = (
     updateTubeDepartureColumnPositions: (index, col2, col3) => {
       const state = get();
       const departures = [...state.config.tube_departures];
-      departures[index] = { ...departures[index], col_2_position: col2, col_3_position: col3 };
+      departures[index] = {
+        ...departures[index],
+        col_2_position: col2,
+        col_3_position: col3,
+      };
       set({
         config: {
           ...state.config,
@@ -242,7 +303,11 @@ export const createConfigStore = (
       set({
         config: {
           ...state.config,
-          tfl_line_status: { ...state.config.tfl_line_status, col_2_position: col2, col_3_position: col3 },
+          tfl_line_status: {
+            ...state.config.tfl_line_status,
+            col_2_position: col2,
+            col_3_position: col3,
+          },
         },
       });
     },

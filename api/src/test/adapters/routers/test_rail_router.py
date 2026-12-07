@@ -49,8 +49,8 @@ def test_get_departures_error():
             raise Exception("fail")
 
     app = FastAPI()
-    app.dependency_overrides[rail_handler.get_rail_service] = (
-        lambda: FailingRailService()
+    app.dependency_overrides[rail_handler.get_rail_service] = lambda: (
+        FailingRailService()
     )
     app.include_router(rail_handler.router)
     client = TestClient(app)

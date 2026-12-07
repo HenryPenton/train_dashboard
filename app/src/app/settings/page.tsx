@@ -13,7 +13,12 @@ import PlaceDetails from "../components/TfL/PlaceDetails";
 import TflStopSidebar, { SidebarItem } from "../components/TfL/TflStopSidebar";
 import ItemList from "../components/settings/ItemList";
 import { useConfigStore } from "../providers/config";
-import { THEMES, TIME_DISPLAYS, type Theme, type TimeDisplay } from "../stores/config";
+import {
+  THEMES,
+  TIME_DISPLAYS,
+  type Theme,
+  type TimeDisplay,
+} from "../stores/config";
 
 const THEME_SWATCHES: Record<
   Theme,
@@ -71,8 +76,6 @@ export default function Settings() {
       (config?.tfl_line_status?.enabled ? 1 : 0),
     1,
   );
-
-
 
   const [partialRoute, setPartialRoute] = useState({
     origin: "",
@@ -250,10 +253,15 @@ export default function Settings() {
                   {route.origin} → {route.destination}
                 </span>
               )}
-              onUpdateColumnPositions={(index, col2, col3) => updateRouteColumnPositions(index, col2, col3)}
+              onUpdateColumnPositions={(index, col2, col3) =>
+                updateRouteColumnPositions(index, col2, col3)
+              }
               onUpdateImportance={updateRouteImportance}
               onRemoveItem={removeRoute}
-              getColumnPositions={(route) => ({ col_2_position: route.col_2_position, col_3_position: route.col_3_position })}
+              getColumnPositions={(route) => ({
+                col_2_position: route.col_2_position,
+                col_3_position: route.col_3_position,
+              })}
               getImportance={(route) => route.importance}
               totalItems={totalItems}
             />
@@ -314,10 +322,15 @@ export default function Settings() {
                   </span>
                 </div>
               )}
-              onUpdateColumnPositions={(index, col2, col3) => updateDepartureColumnPositions(index, col2, col3)}
+              onUpdateColumnPositions={(index, col2, col3) =>
+                updateDepartureColumnPositions(index, col2, col3)
+              }
               onUpdateImportance={updateDepartureImportance}
               onRemoveItem={removeDeparture}
-              getColumnPositions={(departure) => ({ col_2_position: departure.col_2_position, col_3_position: departure.col_3_position })}
+              getColumnPositions={(departure) => ({
+                col_2_position: departure.col_2_position,
+                col_3_position: departure.col_3_position,
+              })}
               getImportance={(departure) => departure.importance}
               totalItems={totalItems}
             />
@@ -357,10 +370,15 @@ export default function Settings() {
                   <span className="font-semibold">{departure.stationName}</span>
                 </div>
               )}
-              onUpdateColumnPositions={(index, col2, col3) => updateTubeDepartureColumnPositions(index, col2, col3)}
+              onUpdateColumnPositions={(index, col2, col3) =>
+                updateTubeDepartureColumnPositions(index, col2, col3)
+              }
               onUpdateImportance={updateTubeDepartureImportance}
               onRemoveItem={removeTubeDeparture}
-              getColumnPositions={(departure) => ({ col_2_position: departure.col_2_position, col_3_position: departure.col_3_position })}
+              getColumnPositions={(departure) => ({
+                col_2_position: departure.col_2_position,
+                col_3_position: departure.col_3_position,
+              })}
               getImportance={(departure) => departure.importance}
               totalItems={totalItems}
             />
@@ -379,10 +397,15 @@ export default function Settings() {
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Select
                     label="Col 2 Position"
-                    value={config.tfl_line_status.col_2_position?.toString() || "1"}
+                    value={
+                      config.tfl_line_status.col_2_position?.toString() || "1"
+                    }
                     onChange={(e) => {
                       const col2 = parseInt(e.target.value) || 1;
-                      updateTflLineStatusColumnPositions(col2, config.tfl_line_status.col_3_position);
+                      updateTflLineStatusColumnPositions(
+                        col2,
+                        config.tfl_line_status.col_3_position,
+                      );
                     }}
                     options={[
                       { value: "1", label: "1" },
@@ -391,10 +414,15 @@ export default function Settings() {
                   />
                   <Select
                     label="Col 3 Position"
-                    value={config.tfl_line_status.col_3_position?.toString() || "1"}
+                    value={
+                      config.tfl_line_status.col_3_position?.toString() || "1"
+                    }
                     onChange={(e) => {
                       const col3 = parseInt(e.target.value) || 1;
-                      updateTflLineStatusColumnPositions(config.tfl_line_status.col_2_position, col3);
+                      updateTflLineStatusColumnPositions(
+                        config.tfl_line_status.col_2_position,
+                        col3,
+                      );
                     }}
                     options={[
                       { value: "1", label: "1" },
@@ -406,7 +434,9 @@ export default function Settings() {
                     label="Importance"
                     value={config.tfl_line_status.importance?.toString() || "1"}
                     onChange={(e) =>
-                      updateTflLineStatusImportance(parseInt(e.target.value) || 1)
+                      updateTflLineStatusImportance(
+                        parseInt(e.target.value) || 1,
+                      )
                     }
                     options={Array.from(
                       { length: Math.max(totalItems || 1, 1) },
@@ -447,7 +477,11 @@ export default function Settings() {
           {/* Theme */}
           <SectionCard>
             <SectionHeading>🎨 Theme</SectionHeading>
-            <div className="flex flex-wrap gap-4" role="radiogroup" aria-label="Theme">
+            <div
+              className="flex flex-wrap gap-4"
+              role="radiogroup"
+              aria-label="Theme"
+            >
               {THEMES.map((theme) => {
                 const sw = THEME_SWATCHES[theme];
                 const selected = config?.theme === theme;
@@ -464,10 +498,11 @@ export default function Settings() {
                       className="block rounded px-2 py-3 text-sm font-bold"
                       style={{ background: sw.bg, color: sw.fg }}
                     >
-                      12:34{" "}
-                      <span style={{ color: sw.accent }}>On time</span>
+                      12:34 <span style={{ color: sw.accent }}>On time</span>
                     </span>
-                    <span className="mt-2 block text-sm text-fg">{sw.label}</span>
+                    <span className="mt-2 block text-sm text-fg">
+                      {sw.label}
+                    </span>
                   </button>
                 );
               })}

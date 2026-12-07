@@ -61,7 +61,11 @@ async def get_tfl_line_status(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/tfl/arrivals/{station_id}", response_model=StationArrivalsDTO, response_model_exclude_none=True)
+@router.get(
+    "/tfl/arrivals/{station_id}",
+    response_model=StationArrivalsDTO,
+    response_model_exclude_none=True,
+)
 async def get_station_arrivals(
     station_id: str,
     tfl_service: TFLService = Depends(get_tfl_service),

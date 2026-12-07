@@ -88,7 +88,10 @@ export default function EinkPage() {
   // instead of re-rendering cards in place.
   useEffect(() => {
     if (configLoading) return;
-    const timer = setTimeout(() => window.location.reload(), refreshSeconds * 1000);
+    const timer = setTimeout(
+      () => window.location.reload(),
+      refreshSeconds * 1000,
+    );
     return () => clearTimeout(timer);
   }, [configLoading, refreshSeconds]);
 
@@ -117,7 +120,9 @@ export default function EinkPage() {
         </EinkMessage>
       )}
       {!configLoading &&
-        items.map((item, i) => renderItem(item, `item-${i}`, config.time_display))}
+        items.map((item, i) =>
+          renderItem(item, `item-${i}`, config.time_display),
+        )}
 
       <p className="eink-footer">
         {updated && <>Updated {updated}. </>}
