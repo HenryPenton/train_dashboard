@@ -6,24 +6,16 @@ from src.shared.utils.check_group_of_properties_exist import (
 
 class RailDepartureStationInfo:
     def __init__(self, departure: DepartureDAO) -> None:
-        self.origin = self._get_origin(departure)
-        self.destination = self._get_destination(departure)
+        self.origin = self._join_descriptions(departure.origins)
+        self.destination = self._join_descriptions(departure.destinations)
         self.platform = self._get_platform(departure)
         self.url = self._get_url(departure)
 
     @staticmethod
-    def _get_origin(departure: DepartureDAO) -> str | None:
-        origins = departure.origins
-        if len(origins) == 0:
+    def _join_descriptions(descriptions: list[str]) -> str | None:
+        if not descriptions:
             return None
-        return ", ".join([origin for origin in origins])
-
-    @staticmethod
-    def _get_destination(departure: DepartureDAO) -> str | None:
-        destinations = departure.destinations
-        if len(destinations) == 0:
-            return None
-        return ", ".join([destination for destination in destinations])
+        return ", ".join(descriptions)
 
     @staticmethod
     def _get_platform(departure: DepartureDAO) -> str:

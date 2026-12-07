@@ -33,11 +33,11 @@ class DepartureDAO(BaseModel):
 
     @property
     def origins(self) -> List[str]:
-        return [o.description for o in self.origin if isinstance(o, Location)]
+        return [o.description for o in self.origin]
 
     @property
     def destinations(self) -> List[str]:
-        return [d.description for d in self.destination if isinstance(d, Location)]
+        return [d.description for d in self.destination]
 
     @property
     def scheduled_departure(self) -> str:

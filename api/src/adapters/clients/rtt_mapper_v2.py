@@ -46,18 +46,10 @@ class RTTMapperV2:
         return DISPLAY_AS_MAP.get(display_as)
 
     @staticmethod
-    def _extract_origins(origin_list: list) -> list:
+    def _extract_descriptions(location_list: list) -> list:
         return [
             {"description": item["location"]["description"]}
-            for item in origin_list
-            if "location" in item and "description" in item["location"]
-        ]
-
-    @staticmethod
-    def _extract_destinations(destination_list: list) -> list:
-        return [
-            {"description": item["location"]["description"]}
-            for item in destination_list
+            for item in location_list
             if "location" in item and "description" in item["location"]
         ]
 
@@ -80,8 +72,8 @@ class RTTMapperV2:
         realtime_arrival = cls._extract_realtime(arrival_temporal)
         platform = cls._extract_platform(location_metadata)
         display_as = cls._map_display_as(temporal.get("displayAs"))
-        origin = cls._extract_origins(service.get("origin", []))
-        destination = cls._extract_destinations(service.get("destination", []))
+        origin = cls._extract_descriptions(service.get("origin", []))
+        destination = cls._extract_descriptions(service.get("destination", []))
         service_uid = schedule.get("identity", "")
         run_date = schedule.get("departureDate", "")
 

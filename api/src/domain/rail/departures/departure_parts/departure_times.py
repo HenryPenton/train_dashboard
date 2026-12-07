@@ -9,9 +9,8 @@ from src.shared.utils.check_group_of_properties_exist import (
 
 class RailDepartureTimes:
     def __init__(self, service: DepartureDAO) -> None:
-        self.departure = service
-        self.scheduled_departure = self._get_scheduled_departure(service)
-        self.real_departure = self._get_real_departure(service)
+        self.scheduled_departure = service.scheduled_departure
+        self.real_departure = service.real_departure
         self.actual = self.real_departure or self.scheduled_departure
         self.delay = self._get_delay(self.scheduled_departure, self.real_departure)
         self.delay = self._adjust_delay_for_overnight(
@@ -24,14 +23,6 @@ class RailDepartureTimes:
     def _get_arrival(service: DepartureDAO) -> Optional[str]:
         # Services starting at this station have no arrival.
         return service.realtimeArrival or service.gbttBookedArrival
-
-    @staticmethod
-    def _get_scheduled_departure(service: DepartureDAO) -> str:
-        return service.scheduled_departure
-
-    @staticmethod
-    def _get_real_departure(service: DepartureDAO) -> str:
-        return service.real_departure
 
     @staticmethod
     def _adjust_delay_for_overnight(
