@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from src.jobs.jobs import job_best_route, job_rail_departures, job_tube_line_statuses
 from src.logging_config import setup_logging
 from src.schedules import get_schedules_with_topic
+from src.settings import api_base
 
 load_dotenv()
 
@@ -151,9 +152,7 @@ def main():
         )
 
         # Log environment configuration
-        logger.debug(
-            f"SERVER_URL: {os.environ.get('SERVER_URL', 'http://localhost:8000')}"
-        )
+        logger.debug(f"SERVER_URL: {api_base()}")
         logger.debug(f"NTFY_SERVER: {os.environ.get('NTFY_SERVER', 'default')}")
         logger.debug(f"RAIL_TOPIC: {os.environ.get('RAIL_TOPIC', 'not set')}")
         logger.debug(

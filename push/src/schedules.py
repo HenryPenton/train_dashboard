@@ -10,13 +10,13 @@ from src.models.models import (
     SchedulesResponse,
     TubeLineStatusSchedule,
 )
+from src.settings import api_base
 
 logger = logging.getLogger(__name__)
 
 
 def get_schedules():
-    api_url = os.environ.get("SERVER_URL", "http://localhost:8000")
-    url = f"{api_url}/schedules"
+    url = f"{api_base()}/schedules"
     logger.debug(f"Fetching schedules from: {url}")
 
     try:
