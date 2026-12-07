@@ -5,7 +5,6 @@ import { useState, useEffect } from "react";
 import Button from "../components/common/Button";
 import Checkbox from "../components/common/Checkbox";
 import InputField from "../components/common/InputField";
-import Select from "../components/common/Select";
 import SectionCard from "../components/common/SectionCard";
 import SectionHeading from "../components/common/SectionHeading";
 import PageLayout from "../components/layout/PageLayout";
@@ -13,6 +12,7 @@ import PlaceDetails from "../components/TfL/PlaceDetails";
 import TflStopSidebar from "../components/TfL/TflStopSidebar";
 import type { TflStation } from "../types/tfl";
 import ItemList from "../components/settings/ItemList";
+import PositionImportanceSelects from "../components/settings/PositionImportanceSelects";
 import { useConfigStore } from "../providers/config";
 import {
   THEMES,
@@ -33,6 +33,25 @@ const THEME_SWATCHES: Record<
 const TIME_DISPLAY_LABELS: Record<TimeDisplay, string> = {
   departure: "Departure",
   arrival: "Arrival",
+};
+
+const EMPTY_ROUTE = {
+  origin: "",
+  originNaPTANOrATCO: "",
+  destination: "",
+  destinationNaPTANOrATCO: "",
+};
+
+const EMPTY_DEPARTURE = {
+  origin: "",
+  originCode: "",
+  destination: "",
+  destinationCode: "",
+};
+
+const EMPTY_TUBE_DEPARTURE = {
+  stationName: "",
+  stationId: "",
 };
 
 export default function Settings() {
@@ -78,24 +97,10 @@ export default function Settings() {
     1,
   );
 
-  const [partialRoute, setPartialRoute] = useState({
-    origin: "",
-    originNaPTANOrATCO: "",
-    destination: "",
-    destinationNaPTANOrATCO: "",
-  });
-
-  const [partialDeparture, setPartialDeparture] = useState({
-    origin: "",
-    originCode: "",
-    destination: "",
-    destinationCode: "",
-  });
-
-  const [partialTubeDeparture, setPartialTubeDeparture] = useState({
-    stationName: "",
-    stationId: "",
-  });
+  const [partialRoute, setPartialRoute] = useState(EMPTY_ROUTE);
+  const [partialDeparture, setPartialDeparture] = useState(EMPTY_DEPARTURE);
+  const [partialTubeDeparture, setPartialTubeDeparture] =
+    useState(EMPTY_TUBE_DEPARTURE);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSidebarItem, setSelectedSidebarItem] =
@@ -131,12 +136,7 @@ export default function Settings() {
       partialRoute.destinationNaPTANOrATCO
     ) {
       addRoute(partialRoute);
-      setPartialRoute({
-        origin: "",
-        originNaPTANOrATCO: "",
-        destination: "",
-        destinationNaPTANOrATCO: "",
-      });
+      setPartialRoute(EMPTY_ROUTE);
     }
   };
 
@@ -149,12 +149,7 @@ export default function Settings() {
       partialDeparture.destinationCode
     ) {
       addDeparture(partialDeparture);
-      setPartialDeparture({
-        origin: "",
-        originCode: "",
-        destination: "",
-        destinationCode: "",
-      });
+      setPartialDeparture(EMPTY_DEPARTURE);
     }
   };
 
@@ -162,10 +157,7 @@ export default function Settings() {
     e.preventDefault();
     if (partialTubeDeparture.stationName && partialTubeDeparture.stationId) {
       addTubeDeparture(partialTubeDeparture);
-      setPartialTubeDeparture({
-        stationName: "",
-        stationId: "",
-      });
+      setPartialTubeDeparture(EMPTY_TUBE_DEPARTURE);
     }
   };
 
@@ -254,9 +246,7 @@ export default function Settings() {
                   {route.origin} → {route.destination}
                 </span>
               )}
-              onUpdateColumnPositions={(index, col2, col3) =>
-                updateRouteColumnPositions(index, col2, col3)
-              }
+              onUpdateColumnPositions={updateRouteColumnPositions}
               onUpdateImportance={updateRouteImportance}
               onRemoveItem={removeRoute}
               getColumnPositions={(route) => ({
@@ -323,9 +313,7 @@ export default function Settings() {
                   </span>
                 </div>
               )}
-              onUpdateColumnPositions={(index, col2, col3) =>
-                updateDepartureColumnPositions(index, col2, col3)
-              }
+              onUpdateColumnPositions={updateDepartureColumnPositions}
               onUpdateImportance={updateDepartureImportance}
               onRemoveItem={removeDeparture}
               getColumnPositions={(departure) => ({
@@ -371,9 +359,7 @@ export default function Settings() {
                   <span className="font-semibold">{departure.stationName}</span>
                 </div>
               )}
-              onUpdateColumnPositions={(index, col2, col3) =>
-                updateTubeDepartureColumnPositions(index, col2, col3)
-              }
+              onUpdateColumnPositions={updateTubeDepartureColumnPositions}
               onUpdateImportance={updateTubeDepartureImportance}
               onRemoveItem={removeTubeDeparture}
               getColumnPositions={(departure) => ({
@@ -395,66 +381,14 @@ export default function Settings() {
                 label="Enable TfL Line Status"
               />
               {config?.tfl_line_status?.enabled && (
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Select
-                    label="Col 2 Position"
-                    value={
-                      config.tfl_line_status.col_2_position?.toString() || "1"
-                    }
-                    onChange={(e) => {
-                      const col2 = parseInt(e.target.value) || 1;
-                      updateTflLineStatusColumnPositions(
-                        col2,
-                        config.tfl_line_status.col_3_position,
-                      );
-                    }}
-                    options={[
-                      { value: "1", label: "1" },
-                      { value: "2", label: "2" },
-                    ]}
-                  />
-                  <Select
-                    label="Col 3 Position"
-                    value={
-                      config.tfl_line_status.col_3_position?.toString() || "1"
-                    }
-                    onChange={(e) => {
-                      const col3 = parseInt(e.target.value) || 1;
-                      updateTflLineStatusColumnPositions(
-                        config.tfl_line_status.col_2_position,
-                        col3,
-                      );
-                    }}
-                    options={[
-                      { value: "1", label: "1" },
-                      { value: "2", label: "2" },
-                      { value: "3", label: "3" },
-                    ]}
-                  />
-                  <Select
-                    label="Importance"
-                    value={config.tfl_line_status.importance?.toString() || "1"}
-                    onChange={(e) =>
-                      updateTflLineStatusImportance(
-                        parseInt(e.target.value) || 1,
-                      )
-                    }
-                    options={Array.from(
-                      { length: Math.max(totalItems || 1, 1) },
-                      (_, i) => {
-                        const maxItems = Math.max(totalItems || 1, 1);
-                        const value = (i + 1).toString();
-                        const label =
-                          i === 0
-                            ? `${i + 1} (Highest)`
-                            : i === maxItems - 1
-                              ? `${i + 1} (Lowest)`
-                              : `${i + 1}`;
-                        return { value, label };
-                      },
-                    )}
-                  />
-                </div>
+                <PositionImportanceSelects
+                  col2={config.tfl_line_status.col_2_position}
+                  col3={config.tfl_line_status.col_3_position}
+                  importance={config.tfl_line_status.importance}
+                  totalItems={totalItems}
+                  onChangePositions={updateTflLineStatusColumnPositions}
+                  onChangeImportance={updateTflLineStatusImportance}
+                />
               )}
             </div>
           </SectionCard>
