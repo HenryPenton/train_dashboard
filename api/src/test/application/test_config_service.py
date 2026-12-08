@@ -89,11 +89,11 @@ def test_set_config_happy():
     service = ConfigService(
         reader=reader,
         writer=writer,
-        config_path=mock_path,
+        path=mock_path,
         logger=DummyLogger(),
     )
     # Set config
-    assert service.set_config(ConfigDTO(**valid_config)) is True
+    assert service.save(ConfigDTO(**valid_config)) is True
 
 
 def test_get_config_happy():
@@ -105,11 +105,11 @@ def test_get_config_happy():
     service = ConfigService(
         reader=reader,
         writer=writer,
-        config_path=mock_path,
+        path=mock_path,
         logger=DummyLogger(),
     )
     reader._data = valid_config
-    result = service.get_config().model_dump()
+    result = service.load().model_dump()
     expected_result = {
         "tfl_best_routes": [
             {
@@ -165,12 +165,12 @@ def test_set_config_unhappy():
     service = ConfigService(
         reader=reader,
         writer=writer,
-        config_path=mock_path,
+        path=mock_path,
         logger=DummyLogger(),
     )
-    # Bypass DTO validation so the missing fields reach the DAO in set_config
+    # Bypass DTO validation so the missing fields reach the DAO in save
     with pytest.raises(ValidationError):
-        service.set_config(ConfigDTO.model_construct(**invalid_config))
+        service.save(ConfigDTO.model_construct(**invalid_config))
 
 
 def test_get_config_creates_file():
@@ -181,11 +181,11 @@ def test_get_config_creates_file():
     service = ConfigService(
         reader=reader,
         writer=writer,
-        config_path=mock_path,
+        path=mock_path,
         logger=DummyLogger(),
     )
     # Should create file and return default
-    result = service.get_config().model_dump()
+    result = service.load().model_dump()
     assert "rail_departures" in result
     assert "tfl_best_routes" in result
     assert "tube_departures" in result

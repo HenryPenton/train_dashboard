@@ -6,10 +6,10 @@ import src.adapters.routers.schedules_router as schedules_handler
 
 
 class DummySchedulesService:
-    def set_schedules(self, new_schedules):
+    def save(self, new_schedules):
         return True
 
-    def get_schedules(self):
+    def load(self):
         return {
             "schedules": [
                 {
@@ -84,10 +84,10 @@ def test_set_schedules_success(test_app):
 
 def test_get_schedules_not_found():
     class FailingSchedulesService:
-        def get_schedules(self):
+        def load(self):
             raise FileNotFoundError()
 
-        def set_schedules(self, new_schedules):
+        def save(self, new_schedules):
             pass
 
     app = FastAPI()
@@ -103,10 +103,10 @@ def test_get_schedules_not_found():
 
 def test_set_schedules_error():
     class FailingSchedulesService:
-        def set_schedules(self, new_schedules):
+        def save(self, new_schedules):
             raise Exception("set schedules fail")
 
-        def get_schedules(self):
+        def load(self):
             return {
                 "schedules": [{"from_station_code": "GLC", "to_station_code": "EUS"}]
             }
@@ -137,10 +137,10 @@ def test_set_schedules_error():
 
 def test_get_schedules_raises_exception():
     class FailingSchedulesService:
-        def set_schedules(self, new_schedules):
+        def save(self, new_schedules):
             return True
 
-        def get_schedules(self):
+        def load(self):
             raise Exception("Something went wrong!")
 
     app = FastAPI()

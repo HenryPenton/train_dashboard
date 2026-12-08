@@ -1,13 +1,6 @@
-from enum import StrEnum
-
 from pydantic import BaseModel
 
-
-class DepartureStatus(StrEnum):
-    ON_TIME = "On time"
-    LATE = "Late"
-    EARLY = "Early"
-    CANCELLED = "Cancelled"
+from src.shared.departure_status import DepartureStatus
 
 
 class DepartureDTO(BaseModel):

@@ -1,4 +1,5 @@
 from src.DAOs.rail.departure_dao import DepartureDAO
+from src.shared.departure_status import DepartureStatus
 from src.shared.utils.check_group_of_properties_exist import (
     check_group_of_properties_exist,
 )
@@ -46,15 +47,14 @@ class RailDepartureTimes:
         return 0
 
     @staticmethod
-    def _get_status(delay: int, display_as: str) -> str:
+    def _get_status(delay: int, display_as: str) -> DepartureStatus:
         if display_as in ["CANCELLED_CALL", "CANCELLED_PASS", "TERMINATES"]:
-            return "Cancelled"
+            return DepartureStatus.CANCELLED
         if delay > 0:
-            return "Late"
+            return DepartureStatus.LATE
         if delay < 0:
-            return "Early"
-        if delay == 0:
-            return "On time"
+            return DepartureStatus.EARLY
+        return DepartureStatus.ON_TIME
 
     def is_valid(self) -> bool:
         return check_group_of_properties_exist(

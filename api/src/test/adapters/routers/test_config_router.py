@@ -6,10 +6,10 @@ import src.adapters.routers.config_router as config_handler
 
 
 class DummyConfigService:
-    def set_config(self, new_config):
+    def save(self, new_config):
         return True
 
-    def get_config(self):
+    def load(self):
         return {"foo": "bar"}
 
 
@@ -59,10 +59,10 @@ def test_set_config_success(test_app):
 
 def test_get_config_not_found():
     class FailingConfigService:
-        def get_config(self):
+        def load(self):
             raise FileNotFoundError()
 
-        def set_config(self, new_config):
+        def save(self, new_config):
             pass
 
     app = FastAPI()
@@ -78,10 +78,10 @@ def test_get_config_not_found():
 
 def test_set_config_error():
     class FailingConfigService:
-        def set_config(self, new_config):
+        def save(self, new_config):
             raise Exception("fail")
 
-        def get_config(self):
+        def load(self):
             return {"foo": "bar"}
 
     app = FastAPI()
@@ -97,10 +97,10 @@ def test_set_config_error():
 
 def test_get_config_raises_exception():
     class FailingConfigService:
-        def set_config(self, new_config):
+        def save(self, new_config):
             return True
 
-        def get_config(self):
+        def load(self):
             raise Exception("Something went wrong!")
 
     app = FastAPI()
@@ -121,7 +121,6 @@ def test_get_config_without_theme_defaults_to_dark(tmp_path):
 
     from src.adapters.file_handlers.json.json_file_read import JSONFileReader
     from src.adapters.file_handlers.json.json_file_write import JSONFileWriter
-    from src.DAOs.config.config_dao import ConfigDAO
 
     config_path = tmp_path / "config.json"
     config_path.write_text(json.dumps({"refresh_timer": 120}))
@@ -130,9 +129,9 @@ def test_get_config_without_theme_defaults_to_dark(tmp_path):
     app.include_router(config_handler.router)
     app.dependency_overrides[config_handler.get_config_service] = lambda: (
         config_handler.ConfigService(
-            reader=JSONFileReader[ConfigDAO](config_path),
+            reader=JSONFileReader(config_path),
             writer=JSONFileWriter(config_path),
-            config_path=config_path,
+            path=config_path,
             logger=logging.getLogger("test"),
         )
     )
@@ -159,7 +158,6 @@ def test_get_config_without_time_display_defaults_to_departure(tmp_path):
 
     from src.adapters.file_handlers.json.json_file_read import JSONFileReader
     from src.adapters.file_handlers.json.json_file_write import JSONFileWriter
-    from src.DAOs.config.config_dao import ConfigDAO
 
     config_path = tmp_path / "config.json"
     config_path.write_text(json.dumps({"refresh_timer": 120}))
@@ -168,9 +166,9 @@ def test_get_config_without_time_display_defaults_to_departure(tmp_path):
     app.include_router(config_handler.router)
     app.dependency_overrides[config_handler.get_config_service] = lambda: (
         config_handler.ConfigService(
-            reader=JSONFileReader[ConfigDAO](config_path),
+            reader=JSONFileReader(config_path),
             writer=JSONFileWriter(config_path),
-            config_path=config_path,
+            path=config_path,
             logger=logging.getLogger("test"),
         )
     )

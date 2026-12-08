@@ -21,7 +21,7 @@ def get_schedules_service():
     logger = configure_logger(logger_name)
     logger.debug("Creating ScheduleService")
     return ScheduleService(
-        reader=reader, writer=writer, schedules_path=SCHEDULES_PATH, logger=logger
+        reader=reader, writer=writer, path=SCHEDULES_PATH, logger=logger
     )
 
 
@@ -31,7 +31,7 @@ async def set_schedules(
     schedules: SchedulesDTO,
     schedules_service: ScheduleService = Depends(get_schedules_service),
 ):
-    schedules_service.set_schedules(schedules.model_dump())
+    schedules_service.save(schedules)
     get_logger(logger_name).info("Setting schedules")
     return JSONResponse(content={"status": "ok"})
 
@@ -43,7 +43,7 @@ def get_schedules(
 ):
     logger = get_logger(logger_name)
     try:
-        schedules = schedules_service.get_schedules()
+        schedules = schedules_service.load()
     except FileNotFoundError:
         logger.error("Schedules file not found")
         raise HTTPException(

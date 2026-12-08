@@ -2,6 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from src.application.schedule_service import ScheduleService
+from src.DTOs.schedules_dto import SchedulesDTO
 from src.test.utils.dummy_logger import DummyLogger
 
 
@@ -52,9 +53,15 @@ invalid_schedules = {
 }
 
 
+class DummyParentPath:
+    def mkdir(self, parents=True, exist_ok=True):
+        pass
+
+
 class DummyPath:
     def __init__(self, exists=True):
         self._exists = exists
+        self.parent = DummyParentPath()
 
     def exists(self):
         return self._exists
@@ -67,10 +74,10 @@ def test_set_schedules_happy():
     writer = MockFileWriter(dummy_path, store)
     logger = DummyLogger()
     service = ScheduleService(
-        reader=reader, writer=writer, schedules_path=dummy_path, logger=logger
+        reader=reader, writer=writer, path=dummy_path, logger=logger
     )
     # Set schedules
-    assert service.set_schedules(valid_schedules) is True
+    assert service.save(SchedulesDTO(**valid_schedules)) is True
 
 
 def test_get_schedules_happy():
@@ -81,10 +88,10 @@ def test_get_schedules_happy():
 
     logger = DummyLogger()
     service = ScheduleService(
-        reader=reader, writer=writer, schedules_path=dummy_path, logger=logger
+        reader=reader, writer=writer, path=dummy_path, logger=logger
     )
     # Get schedules
-    result = service.get_schedules().model_dump()
+    result = service.load().model_dump()
     assert result["schedules"] == [
         {
             "day_of_week": "mon",
@@ -98,6 +105,8 @@ def test_get_schedules_happy():
     ]
 
 
+# model_construct leaves the DTO partial on purpose, so dumping it warns
+@pytest.mark.filterwarnings("ignore:Pydantic serializer warnings")
 def test_set_schedules_unhappy():
     store = {}
     dummy_path = DummyPath(exists=True)
@@ -105,11 +114,12 @@ def test_set_schedules_unhappy():
     writer = MockFileWriter(dummy_path, store)
     logger = DummyLogger()
     service = ScheduleService(
-        reader=reader, writer=writer, schedules_path=dummy_path, logger=logger
+        reader=reader, writer=writer, path=dummy_path, logger=logger
     )
     # Should raise error due to missing required fields
     with pytest.raises(ValidationError):
-        service.set_schedules(invalid_schedules)
+        # Bypass DTO validation so the missing fields reach the DAO in save
+        service.save(SchedulesDTO.model_construct(**invalid_schedules))
 
 
 def test_get_schedules_creates_file():
@@ -119,8 +129,8 @@ def test_get_schedules_creates_file():
     writer = MockFileWriter(dummy_path, store)
     logger = DummyLogger()
     service = ScheduleService(
-        reader=reader, writer=writer, schedules_path=dummy_path, logger=logger
+        reader=reader, writer=writer, path=dummy_path, logger=logger
     )
     # Should create file and return default
-    result = service.get_schedules().model_dump()
+    result = service.load().model_dump()
     assert "schedules" in result
