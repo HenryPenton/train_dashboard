@@ -1,48 +1,5 @@
-from typing import Literal
-
-from pydantic import BaseModel
+from src.DAOs.config.config_dao import ConfigDAO
 
 
-class TubeRouteDTO(BaseModel):
-    origin: str
-    originNaPTANOrATCO: str
-    destination: str
-    destinationNaPTANOrATCO: str
-    col_2_position: int = 1
-    col_3_position: int = 1
-    importance: int = 1
-
-
-class RailDepartureDTO(BaseModel):
-    origin: str
-    originCode: str
-    destination: str
-    destinationCode: str
-    col_2_position: int = 1
-    col_3_position: int = 1
-    importance: int = 1
-
-
-class TubeDepartureDTO(BaseModel):
-    stationName: str
-    stationId: str
-    col_2_position: int = 1
-    col_3_position: int = 1
-    importance: int = 1
-
-
-class TflLineStatusDTO(BaseModel):
-    enabled: bool = False
-    col_2_position: int = 1
-    col_3_position: int = 1
-    importance: int = 1
-
-
-class ConfigDTO(BaseModel):
-    tfl_best_routes: list[TubeRouteDTO] = []
-    rail_departures: list[RailDepartureDTO] = []
-    tube_departures: list[TubeDepartureDTO] = []
-    tfl_line_status: TflLineStatusDTO = TflLineStatusDTO()
-    refresh_timer: int = 300
-    theme: Literal["dark", "light", "retro"] = "dark"
-    time_display: Literal["departure", "arrival"] = "departure"
+class ConfigDTO(ConfigDAO):
+    """The config as the API exposes it: identical to the stored document."""

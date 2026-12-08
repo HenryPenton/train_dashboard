@@ -1,31 +1,12 @@
-from pydantic import BaseModel
+from src.DAOs.schedules_dao import (
+    BestRouteScheduleDAO,
+    RailScheduleDAO,
+    SchedulesDAO,
+    TubeLineStatusScheduleDAO,
+)
 
 
-class ScheduleBaseDTO(BaseModel):
-    type: str
-    day_of_week: str
-    time: str
+class SchedulesDTO(SchedulesDAO):
+    """The schedules as the API exposes them; unlike the stored document, `schedules` is required."""
 
-
-class BestRouteScheduleDTO(ScheduleBaseDTO):
-    type: str = "best_route"
-    from_code: str
-    to_code: str
-    from_name: str
-    to_name: str
-
-
-class RailScheduleDTO(ScheduleBaseDTO):
-    type: str = "rail_departure"
-    from_station_code: str
-    to_station_code: str
-    from_station_name: str
-    to_station_name: str
-
-
-class TubeLineStatusScheduleDTO(ScheduleBaseDTO):
-    type: str = "tube_line_status"
-
-
-class SchedulesDTO(BaseModel):
-    schedules: list[BestRouteScheduleDTO | RailScheduleDTO | TubeLineStatusScheduleDTO]
+    schedules: list[BestRouteScheduleDAO | RailScheduleDAO | TubeLineStatusScheduleDAO]

@@ -38,11 +38,14 @@ class TflLineStatus(BaseModel):
     importance: int = 1
 
 
+DEFAULT_REFRESH_TIMER = 300
+
+
 class ConfigDAO(BaseModel):
     tfl_best_routes: list[TubeRoute] = []
     rail_departures: list[RailDeparture] = []
     tube_departures: list[TubeDeparture] = []
     tfl_line_status: TflLineStatus = TflLineStatus()
-    refresh_timer: int = 300
+    refresh_timer: int = DEFAULT_REFRESH_TIMER
     theme: Literal["dark", "light", "retro"] = "dark"
     time_display: Literal["departure", "arrival"] = "departure"

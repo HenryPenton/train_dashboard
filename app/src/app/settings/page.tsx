@@ -13,6 +13,7 @@ import TflStopSidebar from "../components/TfL/TflStopSidebar";
 import type { TflStation } from "../types/tfl";
 import ItemList from "../components/settings/ItemList";
 import PositionImportanceSelects from "../components/settings/PositionImportanceSelects";
+import { APP_CONSTANTS } from "../constants/app";
 import { useConfigStore } from "../providers/config";
 import {
   THEMES,
@@ -399,14 +400,16 @@ export default function Settings() {
             <div className="flex items-center gap-4">
               <InputField
                 label="Refresh every (seconds)"
-                value={config?.refresh_timer?.toString() || "60"}
+                value={String(
+                  config?.refresh_timer || APP_CONSTANTS.DEFAULT_REFRESH_TIMER,
+                )}
                 onChange={(e) => {
                   const value = parseInt(e.target.value);
                   if (!isNaN(value) && value > 0) {
                     setRefreshTimer(value);
                   }
                 }}
-                placeholder="60"
+                placeholder={String(APP_CONSTANTS.DEFAULT_REFRESH_TIMER)}
               />
             </div>
           </SectionCard>

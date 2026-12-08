@@ -1,6 +1,6 @@
 export const APP_CONSTANTS = {
   MAX_DEPARTURES: 10,
-  DEFAULT_REFRESH_TIMER: 60,
+  DEFAULT_REFRESH_TIMER: 300,
   API_ENDPOINTS: {
     CONFIG: "/api/config",
     LINE_STATUS: "/api/line-status",
