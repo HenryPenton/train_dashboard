@@ -14,20 +14,9 @@ const mockArrival = {
   direction: "westbound",
 };
 
-const mockFormatTimeToStation = (seconds: number): string => {
-  if (seconds < 60) return "Due";
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes} min`;
-};
-
 describe("TflArrivalCard", () => {
   it("renders arrival card with correct accessibility attributes and content", () => {
-    render(
-      <TflArrivalCard
-        arrival={mockArrival}
-        formatTimeToStation={mockFormatTimeToStation}
-      />,
-    );
+    render(<TflArrivalCard arrival={mockArrival} />);
 
     // Check main container with aria-label
     const arrivalCard = screen.getByRole("listitem", {
@@ -57,12 +46,7 @@ describe("TflArrivalCard", () => {
       currentLocation: undefined,
     };
 
-    render(
-      <TflArrivalCard
-        arrival={arrivalWithoutLocation}
-        formatTimeToStation={mockFormatTimeToStation}
-      />,
-    );
+    render(<TflArrivalCard arrival={arrivalWithoutLocation} />);
 
     // Should not find current location element
     expect(screen.queryByLabelText("Current location")).not.toBeInTheDocument();
@@ -77,12 +61,7 @@ describe("TflArrivalCard", () => {
   it("displays 'Due' for arrivals under 60 seconds", () => {
     const dueArrival = { ...mockArrival, timeToStation: 30 };
 
-    render(
-      <TflArrivalCard
-        arrival={dueArrival}
-        formatTimeToStation={mockFormatTimeToStation}
-      />,
-    );
+    render(<TflArrivalCard arrival={dueArrival} />);
 
     expect(screen.getByLabelText("Arrival time")).toHaveTextContent("Due");
   });

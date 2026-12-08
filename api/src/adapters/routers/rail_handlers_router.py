@@ -1,7 +1,7 @@
 import httpx
 from fastapi import APIRouter, Depends
 
-from src.adapters.clients.rttclient_v2 import RTTClientV2
+from src.adapters.clients.rttclient import RTTClient
 from src.application.rail_service import RailService
 from src.DTOs.rail.departure_dto import DepartureDTO
 from src.shared.errors import http_500_on_error
@@ -11,11 +11,11 @@ logger_name = "rail_logger"
 router = APIRouter()
 
 
-def get_rtt_client() -> RTTClientV2:
-    return RTTClientV2(httpx.AsyncClient())
+def get_rtt_client() -> RTTClient:
+    return RTTClient(httpx.AsyncClient())
 
 
-def get_rail_service(rtt_client: RTTClientV2 = Depends(get_rtt_client)) -> RailService:
+def get_rail_service(rtt_client: RTTClient = Depends(get_rtt_client)) -> RailService:
     logger = configure_logger(logger_name)
     logger.debug("Creating RailService")
     return RailService(rtt_client)

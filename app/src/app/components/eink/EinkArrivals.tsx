@@ -3,15 +3,11 @@ import { APP_CONSTANTS } from "../../constants/app";
 import { useFetch } from "../../hooks/useFetch";
 import { EinkMessage, EinkSection } from "./EinkSection";
 import type { StationArrivals } from "../../types/tfl";
+import { formatTimeToStation } from "../../utils/formatTimeToStation";
 
 type EinkArrivalsProps = {
   stationId: string;
   stationName: string;
-};
-
-const formatTime = (seconds: number) => {
-  const minutes = Math.floor(seconds / 60);
-  return minutes <= 0 ? "Due" : `${minutes} min`;
 };
 
 export default function EinkArrivals({
@@ -44,7 +40,7 @@ export default function EinkArrivals({
                   {arrivals.slice(0, 3).map((arrival) => (
                     <li key={arrival.id} className="eink-row">
                       <span className="eink-time">
-                        {formatTime(arrival.timeToStation)}
+                        {formatTimeToStation(arrival.timeToStation)}
                       </span>{" "}
                       to {arrival.towards}
                     </li>

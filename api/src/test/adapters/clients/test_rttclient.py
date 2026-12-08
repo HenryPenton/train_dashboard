@@ -1,15 +1,18 @@
+from datetime import UTC, datetime
+
 import pytest
 
-from src.adapters.clients.rttclient import RTTClient, RTTClientError
+from src.adapters.clients.rttclient import (
+    LOCATION_URL,
+    TOKEN_EXCHANGE_URL,
+    RTTClient,
+    RTTClientError,
+)
 from src.DAOs.rail.departure_dao import DepartureDAO
 
-
-class MockAsyncClient:
-    def __init__(self, response):
-        self._response = response
-
-    async def get(self, url, auth=None):
-        return self._response
+FUTURE_EXPIRY = "2099-01-01T00:00:00Z"
+PAST_EXPIRY = "2000-01-01T00:00:00Z"
+ACCESS_TOKEN = "short-lived-access-token"
 
 
 class MockResponse:
@@ -30,107 +33,68 @@ class MockResponse:
         return self._status_code
 
 
+class MockAsyncClient:
+    """Returns different responses depending on which URL is called."""
+
+    def __init__(self, token_response, location_response):
+        self._token_response = token_response
+        self._location_response = location_response
+        self.calls = []
+
+    async def get(self, url, params=None, headers=None):
+        self.calls.append({"url": url, "params": params, "headers": headers})
+        if url == TOKEN_EXCHANGE_URL:
+            return self._token_response
+        return self._location_response
+
+
+def _token_response(expiry=FUTURE_EXPIRY):
+    return MockResponse(
+        json_data={"token": ACCESS_TOKEN, "validUntil": expiry, "entitlements": []}
+    )
+
+
+def _make_v2_service(**overrides):
+    service = {
+        "scheduleMetadata": {
+            "uniqueIdentity": "gb-nr:L01525:2025-10-26",
+            "namespace": "gb-nr",
+            "identity": "L01525",
+            "departureDate": "2025-10-26",
+            "operator": {"code": "SR", "name": "ScotRail"},
+            "modeType": "TRAIN",
+            "inPassengerService": True,
+        },
+        "temporalData": {
+            "departure": {
+                "scheduleAdvertised": "2025-10-26T09:30:00Z",
+                "realtimeActual": "2025-10-26T09:35:00Z",
+            },
+            "displayAs": "CALL",
+        },
+        "locationMetadata": {
+            "platform": {"planned": "5", "actual": "5"},
+        },
+        "origin": [{"location": {"description": "Edinburgh", "namespace": "gb-nr"}}],
+        "destination": [{"location": {"description": "Glasgow", "namespace": "gb-nr"}}],
+    }
+    service.update(overrides)
+    return service
+
+
 @pytest.mark.asyncio
 async def test_get_departures_success():
-    mock_json = {
-        "services": [
-            {
-                "serviceUid": "gb-nr:12345",
-                "runDate": "2024-06-01",
-                "serviceType": "train",
-                "locationDetail": {
-                    "origin": [{"description": "Edinburgh"}],
-                    "destination": [{"description": "Glasgow"}],
-                    "gbttBookedDeparture": "0930",
-                    "platform": "5",
-                    "realtimeDeparture": "0935",
-                },
-            },
-            {
-                "serviceUid": "gb-nr:67890",
-                "runDate": "2024-06-01",
-                "serviceType": "train",
-                "locationDetail": {
-                    "origin": [{"description": "Oxford"}, {"description": "London"}],
-                    "destination": [
-                        {"description": "Manchester"},
-                        {"description": "Liverpool"},
-                    ],
-                    "gbttBookedDeparture": "1015",
-                    "platform": "2",
-                    "realtimeDeparture": "1015",
-                },
-            },
-        ]
+    location_json = {
+        "systemStatus": {"realtimeNetworkRail": "OK", "rttCore": "OK"},
+        "services": [_make_v2_service()],
     }
-    mock_response = MockResponse(json_data=mock_json)
-    client = RTTClient(MockAsyncClient(mock_response))
-    result = await client.get_departures("ABC", "XYZ")
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data=location_json)
+    )
+    result = await RTTClient(mock_http).get_departures("EDB", "GLQ")
 
-    assert isinstance(result, list)
-    assert len(result) == 2
-    assert all(isinstance(r, DepartureDAO) for r in result)
-    # Check first Model fields
-    assert result[0].origins == ["Edinburgh"]
-    assert result[0].destinations == ["Glasgow"]
-    assert result[0].scheduled_departure == "0930"
-    assert result[0].real_departure == "0935"
-    assert result[0].platform == "5"
-    # Check second Model fields
-    assert result[1].origins == ["Oxford", "London"]
-    assert result[1].destinations == ["Manchester", "Liverpool"]
-    assert result[1].scheduled_departure == "1015"
-    assert result[1].real_departure == "1015"
-    assert result[1].platform == "2"
-
-
-@pytest.mark.asyncio
-async def test_get_departures_error():
-    class ErrorResponse(MockResponse):
-        def raise_for_status(self):
-            raise Exception("Something went wrong")
-
-    mock_response = ErrorResponse()
-    client = RTTClient(MockAsyncClient(mock_response))
-
-    with pytest.raises(RTTClientError) as e:
-        await client.get_departures("ABC", "XYZ")
-    assert "RTTClient failed" in str(e.value)
-
-
-@pytest.mark.asyncio
-async def test_get_departures_invalid_model():
-    # One valid, one invalid (missing required field 'origin')
-    mock_json = {
-        "services": [
-            {
-                "serviceUid": "gb-nr:12345",
-                "runDate": "2024-06-01",
-                "serviceType": "train",
-                "locationDetail": {
-                    "origin": [{"description": "Edinburgh"}],
-                    "destination": [{"description": "Glasgow"}],
-                    "gbttBookedDeparture": "0930",
-                    "platform": "5",
-                    "realtimeDeparture": "0935",
-                },
-            },
-            {
-                "serviceType": "train",
-                "locationDetail": {
-                    # Invalid: missing 'origin', 'destination', and 'gbttBookedDeparture'
-                    "platform": "?",
-                },
-            },
-        ]
-    }
-    mock_response = MockResponse(json_data=mock_json)
-    client = RTTClient(MockAsyncClient(mock_response))
-    result = await client.get_departures("ABC", "XYZ")
-
-    # Only the valid model should be returned
-    assert isinstance(result, list)
     assert len(result) == 1
+    assert isinstance(result[0], DepartureDAO)
     assert result[0].origins == ["Edinburgh"]
     assert result[0].destinations == ["Glasgow"]
     assert result[0].scheduled_departure == "0930"
@@ -139,74 +103,105 @@ async def test_get_departures_invalid_model():
 
 
 @pytest.mark.asyncio
-async def test_get_departures_filters_non_train_services():
-    mock_json = {
-        "services": [
-            {
-                "serviceUid": "gb-nr:12345",
-                "runDate": "2024-06-01",
-                "serviceType": "train",
-                "locationDetail": {
-                    "origin": [{"description": "Edinburgh"}],
-                    "destination": [{"description": "Glasgow"}],
-                    "gbttBookedDeparture": "0930",
-                    "platform": "5",
-                    "realtimeDeparture": "0935",
-                },
-            },
-            {
-                "serviceUid": "gb-nr:67890",
-                "runDate": "2024-06-01",
-                "serviceType": "bus",  # This should be filtered out
-                "locationDetail": {
-                    "origin": [{"description": "Station A"}],
-                    "destination": [{"description": "Station B"}],
-                    "gbttBookedDeparture": "1000",
-                    "platform": "Bus Stop",
-                    "realtimeDeparture": "1000",
-                },
-            },
-            {
-                "serviceUid": "gb-nr:11111",
-                "runDate": "2024-06-01",
-                "serviceType": "ship",  # This should be filtered out
-                "locationDetail": {
-                    "origin": [{"description": "Port A"}],
-                    "destination": [{"description": "Port B"}],
-                    "gbttBookedDeparture": "1100",
-                    "platform": "Pier 1",
-                    "realtimeDeparture": "1100",
-                },
-            },
-            {
-                "serviceUid": "gb-nr:22222",
-                "runDate": "2024-06-01",
-                "serviceType": "train",
-                "locationDetail": {
-                    "origin": [{"description": "London"}],
-                    "destination": [{"description": "Manchester"}],
-                    "gbttBookedDeparture": "1200",
-                    "platform": "3",
-                    "realtimeDeparture": "1205",
-                },
-            },
-        ]
-    }
-    mock_response = MockResponse(json_data=mock_json)
-    client = RTTClient(MockAsyncClient(mock_response))
-    result = await client.get_departures("ABC", "XYZ")
+async def test_exchanges_refresh_token_before_request(monkeypatch):
+    monkeypatch.setenv("RTT_API_BEARER_TOKEN", "my-refresh-token")
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data={"services": []})
+    )
+    await RTTClient(mock_http).get_departures("EDB", "GLQ")
 
-    # Should only return the 2 train services, not the bus or ship
-    assert isinstance(result, list)
-    assert len(result) == 2
-    assert all(isinstance(r, DepartureDAO) for r in result)
+    token_call = mock_http.calls[0]
+    assert token_call["url"] == TOKEN_EXCHANGE_URL
+    assert token_call["headers"] == {"Authorization": "Bearer my-refresh-token"}
 
-    # Check first train service
-    assert result[0].origins == ["Edinburgh"]
-    assert result[0].destinations == ["Glasgow"]
-    assert result[0].scheduled_departure == "0930"
 
-    # Check second train service
-    assert result[1].origins == ["London"]
-    assert result[1].destinations == ["Manchester"]
-    assert result[1].scheduled_departure == "1200"
+@pytest.mark.asyncio
+async def test_uses_access_token_for_location_request():
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data={"services": []})
+    )
+    await RTTClient(mock_http).get_departures("EDB", "GLQ")
+
+    location_call = mock_http.calls[1]
+    assert location_call["url"] == LOCATION_URL
+    assert location_call["headers"] == {"Authorization": f"Bearer {ACCESS_TOKEN}"}
+    assert location_call["params"] == {"code": "EDB", "filterTo": "GLQ"}
+
+
+@pytest.mark.asyncio
+async def test_caches_access_token_across_requests():
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data={"services": []})
+    )
+    client = RTTClient(mock_http)
+    await client.get_departures("EDB", "GLQ")
+    await client.get_departures("EDB", "GLQ")
+
+    token_calls = [c for c in mock_http.calls if c["url"] == TOKEN_EXCHANGE_URL]
+    assert len(token_calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_refreshes_expired_access_token():
+    mock_http = MockAsyncClient(
+        _token_response(PAST_EXPIRY), MockResponse(json_data={"services": []})
+    )
+    client = RTTClient(mock_http)
+    # Simulate a previously cached but expired token
+    client._access_token = "old-token"
+    client._token_valid_until = datetime(2000, 1, 1, tzinfo=UTC)
+
+    await client.get_departures("EDB", "GLQ")
+
+    token_calls = [c for c in mock_http.calls if c["url"] == TOKEN_EXCHANGE_URL]
+    assert len(token_calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_token_exchange_failure_raises_error():
+    import httpx
+
+    class FailTokenResponse(MockResponse):
+        def raise_for_status(self):
+            mock_req = httpx.Request("GET", TOKEN_EXCHANGE_URL)
+            mock_resp = httpx.Response(
+                401, request=mock_req, text='{"error":"Invalid token"}'
+            )
+            raise httpx.HTTPStatusError("401", request=mock_req, response=mock_resp)
+
+    mock_http = MockAsyncClient(
+        FailTokenResponse(), MockResponse(json_data={"services": []})
+    )
+    with pytest.raises(RTTClientError) as exc:
+        await RTTClient(mock_http).get_departures("EDB", "GLQ")
+    assert "token exchange failed" in str(exc.value)
+    assert "401" in str(exc.value)
+
+
+@pytest.mark.asyncio
+async def test_location_request_failure_raises_error():
+    import httpx
+
+    class FailLocationResponse(MockResponse):
+        def raise_for_status(self):
+            mock_req = httpx.Request("GET", LOCATION_URL)
+            mock_resp = httpx.Response(500, request=mock_req, text="Server error")
+            raise httpx.HTTPStatusError("500", request=mock_req, response=mock_resp)
+
+    mock_http = MockAsyncClient(_token_response(), FailLocationResponse())
+    with pytest.raises(RTTClientError) as exc:
+        await RTTClient(mock_http).get_departures("EDB", "GLQ")
+    assert "RTTClient failed: HTTP 500" in str(exc.value)
+
+
+@pytest.mark.asyncio
+async def test_filters_non_train_services():
+    bus_service = _make_v2_service()
+    bus_service["scheduleMetadata"]["modeType"] = "BUS"
+    location_json = {"services": [_make_v2_service(), bus_service]}
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data=location_json)
+    )
+    result = await RTTClient(mock_http).get_departures("EDB", "GLQ")
+
+    assert len(result) == 1

@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel
 
 
 class Location(BaseModel):
@@ -30,7 +30,6 @@ class DepartureDAO(BaseModel):
         ]
         | None
     ) = None
-    locations: list[dict] = []  # Service locations from RTT API
 
     @property
     def origins(self) -> list[str]:
@@ -47,14 +46,3 @@ class DepartureDAO(BaseModel):
     @property
     def real_departure(self) -> str | None:
         return self.realtimeDeparture
-
-
-class DeparturesDAO(BaseModel):
-    services: list[dict] = []
-
-    @field_validator("services", mode="before")
-    @classmethod
-    def handle_none_services(cls, v):
-        if v is None:
-            return []
-        return v

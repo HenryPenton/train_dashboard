@@ -1,15 +1,12 @@
 import React from "react";
 import type { Arrival } from "../../types/tfl";
+import { formatTimeToStation } from "../../utils/formatTimeToStation";
 
 type TflArrivalCardProps = {
   arrival: Arrival;
-  formatTimeToStation: (seconds: number) => string;
 };
 
-export default function TflArrivalCard({
-  arrival,
-  formatTimeToStation,
-}: TflArrivalCardProps) {
+export default function TflArrivalCard({ arrival }: TflArrivalCardProps) {
   return (
     <div
       className="flex justify-between items-center p-3 bg-gradient-to-r from-surface-3 to-surface-2 rounded-lg border border-yellow-500/30 shadow-md"

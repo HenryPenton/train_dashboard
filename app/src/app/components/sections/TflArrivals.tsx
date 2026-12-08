@@ -32,30 +32,6 @@ export default function TflArrivals({
   if (!arrivals || !arrivals.lines)
     return <ErrorDisplay message="No arrivals data available" />;
 
-  const formatTimeToStation = (seconds: number) => {
-    const minutes = Math.floor(seconds / 60);
-    return minutes <= 0 ? "Due" : `${minutes} min`;
-  };
-
-  const transformPlatformName = (
-    platformName: string,
-    lineName: string,
-  ): string => {
-    const lowerPlatform = platformName.toLowerCase();
-    const lowerLine = lineName.toLowerCase();
-
-    if (
-      lowerLine === "circle" ||
-      lowerLine === "district" ||
-      lowerLine === "hammersmith & city"
-    ) {
-      if (lowerPlatform.includes("inner")) return "Anti-Clockwise";
-      if (lowerPlatform.includes("outer")) return "Clockwise";
-    }
-
-    return platformName;
-  };
-
   return (
     <SectionCard>
       <SectionHeading fancy>{stationName}</SectionHeading>
@@ -66,20 +42,11 @@ export default function TflArrivals({
             {Object.entries(lineData.arrivals).map(
               ([platformName, platformArrivals]) => (
                 <div key={platformName} className="space-y-2">
-                  <PlatformHeader
-                    platformName={transformPlatformName(
-                      platformName,
-                      lineData.lineName,
-                    )}
-                  />
+                  <PlatformHeader platformName={platformName} />
 
                   <div className="space-y-2">
                     {platformArrivals.slice(0, 3).map((arrival) => (
-                      <TflArrivalCard
-                        key={arrival.id}
-                        arrival={arrival}
-                        formatTimeToStation={formatTimeToStation}
-                      />
+                      <TflArrivalCard key={arrival.id} arrival={arrival} />
                     ))}
                   </div>
                 </div>
