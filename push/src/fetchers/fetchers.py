@@ -1,4 +1,6 @@
 import logging
+from collections.abc import Callable
+from typing import Any
 
 import requests
 from pydantic import ValidationError
@@ -9,67 +11,42 @@ from src.settings import api_base
 logger = logging.getLogger(__name__)
 
 
-def fetch_rail_departures(from_station, to_station) -> list[RailDeparture]:
-    url = f"{api_base()}/rail/departures/{from_station}/to/{to_station}"
-    logger.debug(f"Fetching rail departures from URL: {url}")
+def _get_json(url: str) -> Any:
+    logger.debug(f"Fetching from URL: {url}")
+    resp = requests.get(url, timeout=30)
+    logger.debug(f"API response status: {resp.status_code}")
+    resp.raise_for_status()
+    return resp.json()
 
+
+def _fetch[T](path: str, parse: Callable[[Any], T]) -> T:
+    url = f"{api_base()}{path}"
     try:
-        resp = requests.get(url, timeout=30)
-        logger.debug(f"API response status: {resp.status_code}")
-        resp.raise_for_status()
-
-        data = resp.json()
-        departures = [RailDeparture(**item) for item in data]
-        logger.debug(f"Successfully fetched rail departures: {len(departures)} items")
-        return departures
-
+        return parse(_get_json(url))
     except ValidationError as e:
         logger.error(f"Invalid data format from {url}: {str(e)}")
         raise
     except Exception as e:
         logger.error(f"Error fetching from {url}: {str(e)}")
         raise
+
+
+def fetch_rail_departures(from_station, to_station) -> list[RailDeparture]:
+    return _fetch(
+        f"/rail/departures/{from_station}/to/{to_station}",
+        lambda data: [RailDeparture(**item) for item in data],
+    )
 
 
 def fetch_best_route(from_station, to_station) -> BestRoute:
-    url = f"{api_base()}/tfl/best-route/{from_station}/{to_station}"
-    logger.debug(f"Fetching best route from URL: {url}")
-
-    try:
-        resp = requests.get(url, timeout=30)
-        logger.debug(f"API response status: {resp.status_code}")
-        resp.raise_for_status()
-
-        data = resp.json()
-        route = BestRoute(**data)
-        logger.debug(f"Successfully fetched best route data: {type(route)}")
-        return route
-
-    except ValidationError as e:
-        logger.error(f"Invalid data format from {url}: {str(e)}")
-        raise
-    except Exception as e:
-        logger.error(f"Error fetching from {url}: {str(e)}")
-        raise
+    return _fetch(
+        f"/tfl/best-route/{from_station}/{to_station}",
+        lambda data: BestRoute(**data),
+    )
 
 
 def fetch_tube_line_statuses() -> list[TubeLineStatus]:
-    url = f"{api_base()}/tfl/line-status"
-    logger.debug(f"Fetching tube line statuses from URL: {url}")
-
-    try:
-        resp = requests.get(url, timeout=30)
-        logger.debug(f"API response status: {resp.status_code}")
-        resp.raise_for_status()
-
-        data = resp.json()
-        statuses = [TubeLineStatus(**item) for item in data]
-        logger.debug(f"Successfully fetched tube line statuses: {len(statuses)} items")
-        return statuses
-
-    except ValidationError as e:
-        logger.error(f"Invalid data format from {url}: {str(e)}")
-        raise
-    except Exception as e:
-        logger.error(f"Error fetching from {url}: {str(e)}")
-        raise
+    return _fetch(
+        "/tfl/line-status",
+        lambda data: [TubeLineStatus(**item) for item in data],
+    )

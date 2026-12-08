@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import ErrorDisplay from "../components/common/ErrorDisplay";
 import Loading from "../components/common/Loading";
 import PageLayout from "../components/layout/PageLayout";
@@ -19,6 +19,35 @@ import { APP_CONSTANTS } from "../constants/app";
 import { useFetch } from "../hooks/useFetch";
 import { useMutation } from "../hooks/useMutation";
 
+const EMPTY_SCHEDULE_FORM: NewScheduleForm = {
+  type: "rail_departure",
+  day_of_week: "",
+  time: "",
+  from_station_name: "",
+  from_station_code: "",
+  to_station_name: "",
+  to_station_code: "",
+  from_name: "",
+  from_code: "",
+  to_name: "",
+  to_code: "",
+};
+
+const TIME_REGEX = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
+
+function validateScheduleTiming(schedule: {
+  time: string;
+  day_of_week: string;
+}): string | null {
+  if (schedule.time && !TIME_REGEX.test(schedule.time)) {
+    return "Please enter time in valid 24-hour format (HH:MM, e.g., 08:30 or 14:15)";
+  }
+  if (!schedule.day_of_week) {
+    return "Please select at least one day of the week";
+  }
+  return null;
+}
+
 export default function Schedules() {
   // Use useFetch hook for loading schedules
   const {
@@ -31,8 +60,7 @@ export default function Schedules() {
   const saveSchedulesMutation = useMutation<{ status: string }, SchedulesData>(
     APP_CONSTANTS.API_ENDPOINTS.SCHEDULES,
     {
-      onSuccess: (data) => {
-        console.log("Schedules saved successfully:", data);
+      onSuccess: () => {
         setSaveSuccess(true);
         // Update the saved snapshot to current schedules
         setSavedSnapshot(schedules);
@@ -61,19 +89,14 @@ export default function Schedules() {
   >(null);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
 
-  // Initialize schedules and saved snapshot when fetched data arrives (only once)
-  const initializedRef = useRef(false);
-
-  useEffect(() => {
-    if (fetchedSchedules && !initializedRef.current) {
-      // Schedule state updates asynchronously to avoid synchronous setState-in-effect lint warnings
-      setTimeout(() => {
-        setSchedules(fetchedSchedules);
-        setSavedSnapshot(fetchedSchedules);
-        initializedRef.current = true;
-      }, 0);
-    }
-  }, [fetchedSchedules]);
+  // Initialize schedules and saved snapshot when fetched data arrives (only once).
+  // Adjusting state during render avoids an effect + extra empty render.
+  const [initialized, setInitialized] = useState(false);
+  if (fetchedSchedules && !initialized) {
+    setInitialized(true);
+    setSchedules(fetchedSchedules);
+    setSavedSnapshot(fetchedSchedules);
+  }
 
   // Check if there are unsaved changes
   const hasUnsavedChanges = useMemo(() => {
@@ -81,19 +104,8 @@ export default function Schedules() {
     return JSON.stringify(schedules) !== JSON.stringify(savedSnapshot);
   }, [schedules, savedSnapshot]);
 
-  const [newSchedule, setNewSchedule] = useState<NewScheduleForm>({
-    type: "rail_departure",
-    day_of_week: "",
-    time: "",
-    from_station_name: "",
-    from_station_code: "",
-    to_station_name: "",
-    to_station_code: "",
-    from_name: "",
-    from_code: "",
-    to_name: "",
-    to_code: "",
-  });
+  const [newSchedule, setNewSchedule] =
+    useState<NewScheduleForm>(EMPTY_SCHEDULE_FORM);
 
   // Sidebar state
   const [searchTerm, setSearchTerm] = useState("");
@@ -116,18 +128,9 @@ export default function Schedules() {
     // Clear any previous validation errors
     setValidationError(null);
 
-    // Validate time format (HH:MM)
-    const timeRegex = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
-    if (newSchedule.time && !timeRegex.test(newSchedule.time)) {
-      setValidationError(
-        "Please enter time in valid 24-hour format (HH:MM, e.g., 08:30 or 14:15)",
-      );
-      return;
-    }
-
-    // Validate at least one day is selected
-    if (!newSchedule.day_of_week) {
-      setValidationError("Please select at least one day of the week");
+    const timingError = validateScheduleTiming(newSchedule);
+    if (timingError) {
+      setValidationError(timingError);
       return;
     }
 
@@ -201,19 +204,7 @@ export default function Schedules() {
     setValidationError(null);
 
     // Reset form
-    setNewSchedule({
-      type: "rail_departure",
-      day_of_week: "",
-      time: "",
-      from_station_name: "",
-      from_station_code: "",
-      to_station_name: "",
-      to_station_code: "",
-      from_name: "",
-      from_code: "",
-      to_name: "",
-      to_code: "",
-    });
+    setNewSchedule(EMPTY_SCHEDULE_FORM);
   };
 
   const handleRemoveSchedule = (index: number) => {
@@ -260,8 +251,6 @@ export default function Schedules() {
     // Clear validation errors since we're saving existing schedules
     setValidationError(null);
     setSaveSuccess(false);
-
-    console.log("Attempting to save schedules:", schedules);
 
     try {
       // Use current schedules
@@ -316,18 +305,9 @@ export default function Schedules() {
     // Clear any previous validation errors
     setValidationError(null);
 
-    // Validate time format (HH:MM)
-    const timeRegex = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
-    if (editingSchedule.time && !timeRegex.test(editingSchedule.time)) {
-      setValidationError(
-        "Please enter time in valid 24-hour format (HH:MM, e.g., 08:30 or 14:15)",
-      );
-      return;
-    }
-
-    // Validate at least one day is selected
-    if (!editingSchedule.day_of_week) {
-      setValidationError("Please select at least one day of the week");
+    const timingError = validateScheduleTiming(editingSchedule);
+    if (timingError) {
+      setValidationError(timingError);
       return;
     }
 

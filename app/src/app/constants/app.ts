@@ -11,10 +11,4 @@ export const APP_CONSTANTS = {
     SCHEDULES: "/api/schedules",
     TFL_STATION_CODES: "/api/tfl/station-codes",
   },
-  ERROR_MESSAGES: {
-    FETCH_FAILED: "Failed to fetch data",
-    NO_SERVICES: (from: string, to: string) =>
-      `Could not find any services between ${from} and ${to}.`,
-    UNKNOWN_ERROR: "Unknown error occurred",
-  },
 } as const;

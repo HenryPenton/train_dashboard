@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { APP_CONSTANTS } from "../../constants/app";
 import { useFetch } from "../../hooks/useFetch";
 import Sidebar from "../common/lists/Sidebar";
 import TfLStationSidebarListItem from "./lists/TfLStationSidebarListItem";
@@ -20,10 +21,10 @@ export default function TflStopSidebar({
   onTubeStationsChange,
 }: TflStopSidebarProps) {
   const { data: sidebarItems } = useFetch<TflStation[]>(
-    "/api/tfl/station-codes",
+    APP_CONSTANTS.API_ENDPOINTS.TFL_STATION_CODES,
   );
   const { data: tubeStations } = useFetch<TflStation[]>(
-    "/api/tfl/station-codes?station_type=tube",
+    `${APP_CONSTANTS.API_ENDPOINTS.TFL_STATION_CODES}?station_type=tube`,
   );
 
   useEffect(() => {
