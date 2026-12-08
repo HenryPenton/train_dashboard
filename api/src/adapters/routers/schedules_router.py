@@ -7,6 +7,7 @@ from src.adapters.file_handlers.json.json_file_read import JSONFileReader
 from src.adapters.file_handlers.json.json_file_write import JSONFileWriter
 from src.application.schedule_service import ScheduleService
 from src.DTOs.schedules_dto import SchedulesDTO
+from src.shared.errors import http_500_on_error
 from src.shared.logging.logger_utils import configure_logger, get_logger
 
 logger_name = "schedules_logger"
@@ -25,34 +26,28 @@ def get_schedules_service():
 
 
 @router.post("/schedules")
+@http_500_on_error(logger_name, "Error setting schedules")
 async def set_schedules(
     schedules: SchedulesDTO,
     schedules_service: ScheduleService = Depends(get_schedules_service),
 ):
-    logger = get_logger(logger_name)
-    try:
-        schedules_service.set_schedules(schedules.model_dump())
-        logger.info("Setting schedules")
-        return JSONResponse(content={"status": "ok"})
-    except Exception as e:
-        logger.error(f"Error setting schedules: {e}")
-        raise HTTPException(status_code=500, detail=str(e)) from e
+    schedules_service.set_schedules(schedules.model_dump())
+    get_logger(logger_name).info("Setting schedules")
+    return JSONResponse(content={"status": "ok"})
 
 
 @router.get("/schedules", response_model=SchedulesDTO)
+@http_500_on_error(logger_name, "Error getting schedules")
 def get_schedules(
     schedules_service: ScheduleService = Depends(get_schedules_service),
 ):
     logger = get_logger(logger_name)
     try:
         schedules = schedules_service.get_schedules()
-        logger.info("Getting schedules")
-        return schedules
     except FileNotFoundError:
         logger.error("Schedules file not found")
         raise HTTPException(
             status_code=404, detail="Schedules file not found"
         ) from None
-    except Exception as e:
-        logger.error(f"Error getting schedules: {e}")
-        raise HTTPException(status_code=500, detail=str(e)) from e
+    logger.info("Getting schedules")
+    return schedules

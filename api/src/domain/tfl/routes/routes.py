@@ -1,8 +1,10 @@
+import logging
+
 from src.DAOs.tfl.route_dao import JourneyDAO
 
 
 class Route:
-    def __init__(self, best: JourneyDAO, logger) -> None:
+    def __init__(self, best: JourneyDAO, logger: logging.Logger) -> None:
         self.duration = best.duration
         self.arrival = best.arrival
         self.legs = [
@@ -33,7 +35,7 @@ class Route:
 
 
 class RoutesList:
-    def __init__(self, journeys: list[JourneyDAO], logger) -> None:
+    def __init__(self, journeys: list[JourneyDAO], logger: logging.Logger) -> None:
         self.journeys = journeys
         self.logger = logger
         self.routes = self._extract_routes()

@@ -1,4 +1,3 @@
-from logging import Logger
 from typing import Any
 
 from src.DAOs.tfl.arrival_dao import ArrivalDAO
@@ -86,15 +85,13 @@ class ArrivalsList:
     arrivals by transport lines and platforms for structured API responses.
     """
 
-    def __init__(self, arrival_daos: list[ArrivalDAO], logger: Logger) -> None:
+    def __init__(self, arrival_daos: list[ArrivalDAO]) -> None:
         """
-        Initialize ArrivalsList with raw arrival data and logging capability.
+        Initialize ArrivalsList with raw arrival data.
 
         Args:
             arrival_daos (List[ArrivalDAO]): List of raw arrival data access objects from TfL API
-            logger: Logger instance for recording processing information and errors
         """
-        self.logger = logger
         self.arrivals = [ArrivalModel(dao) for dao in arrival_daos]
 
     def get_arrivals_by_line(self) -> dict[str, dict[str, dict[str, Any]]]:

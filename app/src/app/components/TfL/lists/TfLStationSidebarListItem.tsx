@@ -19,7 +19,7 @@ export default function TfLStationSidebarListItem({
       }`}
       onClick={() => onClick(item.naptanID)}
     >
-      <div className="font-medium">{item.CommonName}</div>
+      <div className="font-medium">{item.commonName}</div>
       <div className="text-xs opacity-70 mt-1">{item.naptanID}</div>
     </li>
   );

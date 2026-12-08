@@ -1,3 +1,5 @@
+import logging
+
 from src.adapters.clients.tflclient import TFLClient
 from src.domain.tfl.arrivals.arrivals import ArrivalsList
 from src.domain.tfl.lines.lines import LineStatusModel, LineStatusModelList
@@ -5,7 +7,7 @@ from src.domain.tfl.routes.routes import Route, RoutesList
 
 
 class TFLService:
-    def __init__(self, client: TFLClient, logger):
+    def __init__(self, client: TFLClient, logger: logging.Logger):
         self.client = client
         self.logger = logger
 
@@ -34,5 +36,5 @@ class TFLService:
         self.logger.info(f"Requesting arrivals by line at station {station_id}")
         arrival_DAOs = await self.client.get_arrivals_at_station(station_id)
         self.logger.debug(f"Received {len(arrival_DAOs)} arrivals")
-        arrivals_list = ArrivalsList(arrival_DAOs, logger=self.logger)
+        arrivals_list = ArrivalsList(arrival_DAOs)
         return arrivals_list.get_arrivals_by_line()

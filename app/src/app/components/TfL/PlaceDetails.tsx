@@ -34,7 +34,7 @@ const PlaceDetails: React.FC<PlaceDetailsProps> = ({
             Name:
           </span>
           <span className="text-fg-strong font-semibold">
-            {selectedSidebarItem.CommonName}
+            {selectedSidebarItem.commonName}
           </span>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center">
@@ -55,7 +55,7 @@ const PlaceDetails: React.FC<PlaceDetailsProps> = ({
                 onClick={() =>
                   setPartialRoute((r: Route) => ({
                     ...r,
-                    origin: selectedSidebarItem.CommonName,
+                    origin: selectedSidebarItem.commonName,
                     originNaPTANOrATCO: selectedSidebarItem.naptanID,
                   }))
                 }
@@ -67,7 +67,7 @@ const PlaceDetails: React.FC<PlaceDetailsProps> = ({
                 onClick={() =>
                   setPartialRoute((r: Route) => ({
                     ...r,
-                    destination: selectedSidebarItem.CommonName,
+                    destination: selectedSidebarItem.commonName,
                     destinationNaPTANOrATCO: selectedSidebarItem.naptanID,
                   }))
                 }
@@ -81,7 +81,7 @@ const PlaceDetails: React.FC<PlaceDetailsProps> = ({
               variant="info"
               onClick={() =>
                 onAddTubeDeparture(
-                  selectedSidebarItem.CommonName,
+                  selectedSidebarItem.commonName,
                   selectedSidebarItem.naptanID,
                 )
               }

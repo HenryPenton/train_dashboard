@@ -1,6 +1,5 @@
 from src.DAOs.tfl.arrival_dao import ArrivalDAO
 from src.domain.tfl.arrivals.arrivals import ArrivalModel, ArrivalsList
-from src.test.utils.dummy_logger import DummyLogger
 
 
 def test_arrival_model_as_dict():
@@ -62,8 +61,7 @@ def test_arrivals_list_get_arrivals_by_line():
         ),
     ]
 
-    logger = DummyLogger()
-    arrivals_list = ArrivalsList(arrival_daos, logger)
+    arrivals_list = ArrivalsList(arrival_daos)
     result = arrivals_list.get_arrivals_by_line()
 
     # Check structure
@@ -90,8 +88,7 @@ def test_arrivals_list_get_arrivals_by_line():
 
 
 def test_arrivals_list_empty():
-    logger = DummyLogger()
-    arrivals_list = ArrivalsList([], logger)
+    arrivals_list = ArrivalsList([])
     result = arrivals_list.get_arrivals_by_line()
 
     assert result == {"lines": {}}

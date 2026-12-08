@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useConfigStore } from "../providers/config";
-import type { TimeDisplay } from "../stores/config";
-import { ConfigItem, buildConfigItems } from "../utils/groupAndSortItems";
+import { useLoadedConfig } from "../hooks/useLoadedConfig";
+import { buildConfigItems } from "../utils/groupAndSortItems";
+import {
+  ConfigItemComponents,
+  renderConfigItem,
+} from "../utils/renderConfigItem";
 import EinkDepartures from "../components/eink/EinkDepartures";
 import EinkArrivals from "../components/eink/EinkArrivals";
 import EinkBestRoute from "../components/eink/EinkBestRoute";
@@ -13,71 +17,18 @@ import { EinkMessage } from "../components/eink/EinkSection";
 
 const MIN_EINK_REFRESH_SECONDS = 60;
 
-function renderItem(
-  configItem: ConfigItem,
-  key: string,
-  timeDisplay: TimeDisplay,
-) {
-  switch (configItem.type) {
-    case "rail_departure":
-      return (
-        <EinkDepartures
-          key={key}
-          timeDisplay={timeDisplay}
-          fromStation={{
-            stationCode: configItem.item.originCode,
-            stationName: configItem.item.origin,
-          }}
-          toStation={{
-            stationCode: configItem.item.destinationCode,
-            stationName: configItem.item.destination,
-          }}
-        />
-      );
-    case "tfl_best_route":
-      return (
-        <EinkBestRoute
-          key={key}
-          from={{
-            placeName: configItem.item.origin,
-            naptanOrAtco: configItem.item.originNaPTANOrATCO,
-          }}
-          to={{
-            placeName: configItem.item.destination,
-            naptanOrAtco: configItem.item.destinationNaPTANOrATCO,
-          }}
-        />
-      );
-    case "tube_departure":
-      return (
-        <EinkArrivals
-          key={key}
-          stationId={configItem.item.stationId}
-          stationName={configItem.item.stationName}
-        />
-      );
-    case "tfl_line_status":
-      return <EinkLineStatus key={key} />;
-    default:
-      return null;
-  }
-}
+const COMPONENTS: ConfigItemComponents = {
+  rail_departure: EinkDepartures,
+  tfl_best_route: EinkBestRoute,
+  tube_departure: EinkArrivals,
+  tfl_line_status: EinkLineStatus,
+};
 
 export default function EinkPage() {
-  const { config, fetchConfig, lastRefreshTimeStamp } = useConfigStore(
-    (state) => state,
+  const lastRefreshTimeStamp = useConfigStore(
+    (state) => state.lastRefreshTimeStamp,
   );
-  const [configLoading, setConfigLoading] = useState(true);
-
-  useEffect(() => {
-    let mounted = true;
-    fetchConfig().finally(() => {
-      if (mounted) setConfigLoading(false);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, [fetchConfig]);
+  const { config, configLoading } = useLoadedConfig();
 
   const refreshSeconds = Math.max(
     MIN_EINK_REFRESH_SECONDS,
@@ -121,7 +72,7 @@ export default function EinkPage() {
       )}
       {!configLoading &&
         items.map((item, i) =>
-          renderItem(item, `item-${i}`, config.time_display),
+          renderConfigItem(item, `item-${i}`, COMPONENTS, config.time_display),
         )}
 
       <p className="eink-footer">

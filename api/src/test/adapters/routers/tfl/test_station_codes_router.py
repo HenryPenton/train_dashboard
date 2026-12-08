@@ -37,8 +37,8 @@ def test_get_station_codes():
     response = client.get("/tfl/station-codes")
     assert response.status_code == 200
     assert response.json() == [
-        {"naptanID": "id1", "CommonName": "Alpha"},
-        {"naptanID": "id2", "CommonName": "Beta"},
+        {"naptanID": "id1", "commonName": "Alpha"},
+        {"naptanID": "id2", "commonName": "Beta"},
     ]
 
 
@@ -55,8 +55,8 @@ def test_get_station_codes_tube():
     response = client.get("/tfl/station-codes?station_type=tube")
     assert response.status_code == 200
     assert response.json() == [
-        {"naptanID": "id1", "CommonName": "Alpha"},
-        {"naptanID": "id2", "CommonName": "Beta"},
+        {"naptanID": "id1", "commonName": "Alpha"},
+        {"naptanID": "id2", "commonName": "Beta"},
     ]
 
 

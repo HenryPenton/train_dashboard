@@ -1,3 +1,5 @@
+import logging
+
 from src.DAOs.tfl.line_dao import LineDAO
 
 
@@ -16,7 +18,7 @@ class StatusItem:
 
 
 class LineStatusModel:
-    def __init__(self, line: LineDAO, logger):
+    def __init__(self, line: LineDAO, logger: logging.Logger):
         self.logger = logger
         self.statuses = self._get_statuses(line)
         self.name = self._get_name(line)
@@ -66,7 +68,7 @@ class LineStatusModel:
 
 
 class LineStatusModelList:
-    def __init__(self, lines: list[LineDAO], logger):
+    def __init__(self, lines: list[LineDAO], logger: logging.Logger):
         self.logger = logger
         self.line_statuses = self._extract_statuses(lines)
 

@@ -1,10 +1,14 @@
+import logging
+
 from src.adapters.file_handlers.json.json_file_read import AbstractFileReader
 from src.DAOs.station.station_dao import StationDAO
 from src.domain.station.stations import Stations
 
 
 class StationService:
-    def __init__(self, reader: AbstractFileReader[list[StationDAO]], logger):
+    def __init__(
+        self, reader: AbstractFileReader[list[StationDAO]], logger: logging.Logger
+    ):
         self.reader = reader
         self.logger = logger
 

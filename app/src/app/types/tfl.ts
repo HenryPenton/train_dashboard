@@ -32,6 +32,6 @@ export type LineStatus = {
 };
 
 export type TflStation = {
-  CommonName: string;
+  commonName: string;
   naptanID: string;
 };

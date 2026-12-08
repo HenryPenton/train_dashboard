@@ -12,11 +12,19 @@ import TflLineStatus from "./components/sections/TflLineStatus";
 import SectionCard from "./components/common/SectionCard";
 import SectionHeading from "./components/common/SectionHeading";
 import { ConfigType } from "./stores/config";
+import { useLoadedConfig } from "./hooks/useLoadedConfig";
+import { buildConfigItems, groupAndSortItems } from "./utils/groupAndSortItems";
 import {
-  ConfigItem,
-  buildConfigItems,
-  groupAndSortItems,
-} from "./utils/groupAndSortItems";
+  ConfigItemComponents,
+  renderConfigItem,
+} from "./utils/renderConfigItem";
+
+const COMPONENTS: ConfigItemComponents = {
+  rail_departure: TrainDepartures,
+  tfl_best_route: TflBestRoute,
+  tube_departure: TflArrivals,
+  tfl_line_status: TflLineStatus,
+};
 
 const isConfigBlank = (config: ConfigType | null) => {
   if (!config) return true;
@@ -35,10 +43,11 @@ const isConfigBlank = (config: ConfigType | null) => {
 };
 
 export default function Home() {
-  const { config, fetchConfig, lastRefreshTimeStamp, forceRefresh } =
-    useConfigStore((state) => state);
+  const { lastRefreshTimeStamp, forceRefresh } = useConfigStore(
+    (state) => state,
+  );
+  const { config, configLoading } = useLoadedConfig();
 
-  const [configLoading, setConfigLoading] = useState(true);
   const [screenSize, setScreenSize] = useState<"mobile" | "tablet" | "desktop">(
     "mobile",
   );
@@ -58,16 +67,6 @@ export default function Home() {
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
-
-  useEffect(() => {
-    let mounted = true;
-    fetchConfig().finally(() => {
-      if (mounted) setConfigLoading(false);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, [fetchConfig]);
 
   useEffect(() => {
     if (!config?.refresh_timer) return;
@@ -94,57 +93,6 @@ export default function Home() {
 
   const numColumns = getColumnCount();
   const columns = groupAndSortItems(allConfigItems, numColumns);
-
-  const renderConfigItem = (configItem: ConfigItem, key: string) => {
-    if (configItem.type === "rail_departure") {
-      return (
-        <TrainDepartures
-          key={key}
-          timeDisplay={config.time_display}
-          toStation={{
-            stationCode: configItem.item.destinationCode,
-            stationName: configItem.item.destination,
-          }}
-          fromStation={{
-            stationCode: configItem.item.originCode,
-            stationName: configItem.item.origin,
-          }}
-        />
-      );
-    }
-
-    if (configItem.type === "tfl_best_route") {
-      return (
-        <TflBestRoute
-          key={key}
-          to={{
-            placeName: configItem.item.destination,
-            naptanOrAtco: configItem.item.destinationNaPTANOrATCO,
-          }}
-          from={{
-            placeName: configItem.item.origin,
-            naptanOrAtco: configItem.item.originNaPTANOrATCO,
-          }}
-        />
-      );
-    }
-
-    if (configItem.type === "tube_departure") {
-      return (
-        <TflArrivals
-          key={key}
-          stationId={configItem.item.stationId}
-          stationName={configItem.item.stationName}
-        />
-      );
-    }
-
-    if (configItem.type === "tfl_line_status") {
-      return <TflLineStatus key={key} />;
-    }
-
-    return null;
-  };
 
   if (configLoading) {
     return (
@@ -209,7 +157,12 @@ export default function Home() {
           >
             {column.map((configItem, itemIndex) => {
               const key = `col-${columnIndex}-item-${itemIndex}-${lastRefreshTimeStamp}`;
-              return renderConfigItem(configItem, key);
+              return renderConfigItem(
+                configItem,
+                key,
+                COMPONENTS,
+                config.time_display,
+              );
             })}
           </div>
         ))}
