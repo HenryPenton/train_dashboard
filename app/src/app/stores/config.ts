@@ -59,48 +59,32 @@ export type ConfigState = {
   lastRefreshTimeStamp: string;
 };
 
+type Placement = {
+  col_2_position: number;
+  col_3_position: number;
+  importance: number;
+};
+
+const DEFAULT_PLACEMENT: Placement = {
+  col_2_position: 1,
+  col_3_position: 1,
+  importance: 1,
+};
+
+export type ListKey = "tfl_best_routes" | "rail_departures" | "tube_departures";
+
+type ListItem<K extends ListKey> = ConfigType[K][number];
+
 export type ConfigActions = {
   fetchConfig: () => Promise<void>;
   forceRefresh: () => void;
-  addRoute: (
-    route: Omit<BestRoute, "col_2_position" | "col_3_position" | "importance">,
+  addItem: <K extends ListKey>(
+    key: K,
+    item: Omit<ListItem<K>, keyof Placement>,
   ) => void;
-  addDeparture: (
-    departure: Omit<
-      DepartureConfig,
-      "col_2_position" | "col_3_position" | "importance"
-    >,
-  ) => void;
-  addTubeDeparture: (
-    departure: Omit<
-      TubeDeparture,
-      "col_2_position" | "col_3_position" | "importance"
-    >,
-  ) => void;
-  removeRoute: (index: number) => void;
-  removeDeparture: (index: number) => void;
-  removeTubeDeparture: (index: number) => void;
-  updateRouteColumnPositions: (
-    index: number,
-    col2: number,
-    col3: number,
-  ) => void;
-  updateDepartureColumnPositions: (
-    index: number,
-    col2: number,
-    col3: number,
-  ) => void;
-  updateTubeDepartureColumnPositions: (
-    index: number,
-    col2: number,
-    col3: number,
-  ) => void;
-  updateTflLineStatusColumnPositions: (col2: number, col3: number) => void;
-  updateRouteImportance: (index: number, importance: number) => void;
-  updateDepartureImportance: (index: number, importance: number) => void;
-  updateTubeDepartureImportance: (index: number, importance: number) => void;
-  updateTflLineStatusImportance: (importance: number) => void;
-  setTflLineStatusEnabled: (enabled: boolean) => void;
+  removeItem: (key: ListKey, index: number) => void;
+  updateItem: (key: ListKey, index: number, patch: Partial<Placement>) => void;
+  updateLineStatus: (patch: Partial<TflLineStatusConfig>) => void;
   setRefreshTimer: (timer: number) => void;
   setTheme: (theme: Theme) => void;
   setTimeDisplay: (timeDisplay: TimeDisplay) => void;
@@ -109,46 +93,21 @@ export type ConfigActions = {
 
 export type ConfigStore = ConfigState & ConfigActions;
 
-export const initConfigStore = (): ConfigState => {
-  return {
-    config: {
-      tfl_best_routes: [],
-      rail_departures: [],
-      tube_departures: [],
-      tfl_line_status: {
-        enabled: false,
-        col_2_position: 1,
-        col_3_position: 1,
-        importance: 1,
-      },
-      refresh_timer: APP_CONSTANTS.DEFAULT_REFRESH_TIMER,
-      theme: DEFAULT_THEME,
-      time_display: DEFAULT_TIME_DISPLAY,
-    },
-    lastRefreshTimeStamp: "",
-  };
-};
-
-export const defaultInitState: ConfigState = {
+export const initConfigStore = (): ConfigState => ({
   config: {
     tfl_best_routes: [],
     rail_departures: [],
     tube_departures: [],
-    tfl_line_status: {
-      enabled: false,
-      col_2_position: 1,
-      col_3_position: 1,
-      importance: 1,
-    },
+    tfl_line_status: { enabled: false, ...DEFAULT_PLACEMENT },
     refresh_timer: APP_CONSTANTS.DEFAULT_REFRESH_TIMER,
     theme: DEFAULT_THEME,
     time_display: DEFAULT_TIME_DISPLAY,
   },
   lastRefreshTimeStamp: "",
-};
+});
 
 export const createConfigStore = (
-  initState: ConfigState = defaultInitState,
+  initState: ConfigState = initConfigStore(),
 ) => {
   return createStore<ConfigStore>()((set, get) => ({
     ...initState,
@@ -175,190 +134,41 @@ export const createConfigStore = (
       const { fetchConfig } = get();
       fetchConfig();
     },
-    addRoute: (route) => {
-      const state = get();
-      const newRoute = {
-        ...route,
-        col_2_position: 1,
-        col_3_position: 1,
-        importance: 1,
-      };
+    addItem: (key, item) => {
+      const { config } = get();
       set({
         config: {
-          ...state.config,
-          tfl_best_routes: [...state.config.tfl_best_routes, newRoute],
+          ...config,
+          [key]: [...config[key], { ...item, ...DEFAULT_PLACEMENT }],
         },
       });
     },
-    addDeparture: (departure) => {
-      const state = get();
-      const newDeparture = {
-        ...departure,
-        col_2_position: 1,
-        col_3_position: 1,
-        importance: 1,
-      };
+    removeItem: (key, index) => {
+      const { config } = get();
       set({
         config: {
-          ...state.config,
-          rail_departures: [...state.config.rail_departures, newDeparture],
+          ...config,
+          [key]: config[key].filter((_, i) => i !== index),
         },
       });
     },
-    addTubeDeparture: (departure) => {
-      const state = get();
-      const newDeparture = {
-        ...departure,
-        col_2_position: 1,
-        col_3_position: 1,
-        importance: 1,
-      };
+    updateItem: (key, index, patch) => {
+      const { config } = get();
       set({
         config: {
-          ...state.config,
-          tube_departures: [...state.config.tube_departures, newDeparture],
+          ...config,
+          [key]: config[key].map((item, i) =>
+            i === index ? { ...item, ...patch } : item,
+          ),
         },
       });
     },
-    removeRoute: (index) => {
-      const state = get();
-      const routes = [...state.config.tfl_best_routes];
-      routes.splice(index, 1);
+    updateLineStatus: (patch) => {
+      const { config } = get();
       set({
         config: {
-          ...state.config,
-          tfl_best_routes: routes,
-        },
-      });
-    },
-    removeDeparture: (index) => {
-      const state = get();
-      const departures = [...state.config.rail_departures];
-      departures.splice(index, 1);
-      set({
-        config: {
-          ...state.config,
-          rail_departures: departures,
-        },
-      });
-    },
-    removeTubeDeparture: (index) => {
-      const state = get();
-      const departures = [...state.config.tube_departures];
-      departures.splice(index, 1);
-      set({
-        config: {
-          ...state.config,
-          tube_departures: departures,
-        },
-      });
-    },
-    updateRouteColumnPositions: (index, col2, col3) => {
-      const state = get();
-      const routes = [...state.config.tfl_best_routes];
-      routes[index] = {
-        ...routes[index],
-        col_2_position: col2,
-        col_3_position: col3,
-      };
-      set({
-        config: {
-          ...state.config,
-          tfl_best_routes: routes,
-        },
-      });
-    },
-    updateDepartureColumnPositions: (index, col2, col3) => {
-      const state = get();
-      const departures = [...state.config.rail_departures];
-      departures[index] = {
-        ...departures[index],
-        col_2_position: col2,
-        col_3_position: col3,
-      };
-      set({
-        config: {
-          ...state.config,
-          rail_departures: departures,
-        },
-      });
-    },
-    updateTubeDepartureColumnPositions: (index, col2, col3) => {
-      const state = get();
-      const departures = [...state.config.tube_departures];
-      departures[index] = {
-        ...departures[index],
-        col_2_position: col2,
-        col_3_position: col3,
-      };
-      set({
-        config: {
-          ...state.config,
-          tube_departures: departures,
-        },
-      });
-    },
-    updateTflLineStatusColumnPositions: (col2, col3) => {
-      const state = get();
-      set({
-        config: {
-          ...state.config,
-          tfl_line_status: {
-            ...state.config.tfl_line_status,
-            col_2_position: col2,
-            col_3_position: col3,
-          },
-        },
-      });
-    },
-    updateRouteImportance: (index, importance) => {
-      const state = get();
-      const routes = [...state.config.tfl_best_routes];
-      routes[index] = { ...routes[index], importance };
-      set({
-        config: {
-          ...state.config,
-          tfl_best_routes: routes,
-        },
-      });
-    },
-    updateDepartureImportance: (index, importance) => {
-      const state = get();
-      const departures = [...state.config.rail_departures];
-      departures[index] = { ...departures[index], importance };
-      set({
-        config: {
-          ...state.config,
-          rail_departures: departures,
-        },
-      });
-    },
-    updateTubeDepartureImportance: (index, importance) => {
-      const state = get();
-      const departures = [...state.config.tube_departures];
-      departures[index] = { ...departures[index], importance };
-      set({
-        config: {
-          ...state.config,
-          tube_departures: departures,
-        },
-      });
-    },
-    updateTflLineStatusImportance: (importance) => {
-      const state = get();
-      set({
-        config: {
-          ...state.config,
-          tfl_line_status: { ...state.config.tfl_line_status, importance },
-        },
-      });
-    },
-    setTflLineStatusEnabled: (enabled) => {
-      const state = get();
-      set({
-        config: {
-          ...state.config,
-          tfl_line_status: { ...state.config.tfl_line_status, enabled },
+          ...config,
+          tfl_line_status: { ...config.tfl_line_status, ...patch },
         },
       });
     },

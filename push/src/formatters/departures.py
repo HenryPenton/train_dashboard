@@ -12,28 +12,21 @@ def format_departures_markdown(
         "",
     ]
     for dep in departures[:10]:
-        formatted_status = ""
-        delay_time = dep.delay
         status = dep.status.lower()
-        minsmin = "mins" if delay_time != 1 else "min"
+        journey = f"**{dep.origin}** -> **{dep.destination}**"
 
         if status == "cancelled":
-            emoji = "⚫"
-            formatted_status = f"**{dep.status}**"
-        elif status in ["late", "delayed"]:
-            emoji = "🔴"
-            formatted_status = f"**{dep.status} ({delay_time} {minsmin})**"
-        else:
-            formatted_status = f"**{dep.status}**"
-            emoji = "🟢"
+            lines.append(f"⚫ {journey} is **{dep.status}**\n")
+            continue
 
-        if status == "cancelled":
-            lines.append(
-                f"{emoji} **{dep.origin}** -> **{dep.destination}** is {formatted_status}\n"
-            )
+        if status == "late":
+            minsmin = "mins" if dep.delay != 1 else "min"
+            emoji, formatted_status = "🔴", f"**{dep.status} ({dep.delay} {minsmin})**"
         else:
-            lines.append(
-                f"{emoji} **{dep.origin}** -> **{dep.destination}** is {formatted_status} "
-                f"and departs from platform **{dep.platform}** at **{dep.actual}**\n"
-            )
+            emoji, formatted_status = "🟢", f"**{dep.status}**"
+
+        lines.append(
+            f"{emoji} {journey} is {formatted_status} "
+            f"and departs from platform **{dep.platform}** at **{dep.actual}**\n"
+        )
     return "\n".join(lines)

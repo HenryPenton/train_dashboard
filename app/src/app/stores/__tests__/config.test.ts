@@ -2,12 +2,11 @@ import {
   type BestRoute,
   type ConfigType,
   type DepartureConfig,
+  type ListKey,
   type TubeDeparture,
   createConfigStore,
   initConfigStore,
 } from "../config";
-
-type ListKey = "tfl_best_routes" | "rail_departures" | "tube_departures";
 
 const route = (n: number): BestRoute => ({
   origin: `Origin ${n}`,
@@ -123,10 +122,9 @@ describe("forceRefresh", () => {
   });
 });
 
-describe("add actions", () => {
+describe("addItem", () => {
   const cases = [
     {
-      action: "addRoute",
       key: "tfl_best_routes",
       input: {
         origin: "New",
@@ -136,7 +134,6 @@ describe("add actions", () => {
       },
     },
     {
-      action: "addDeparture",
       key: "rail_departures",
       input: {
         origin: "New",
@@ -146,19 +143,21 @@ describe("add actions", () => {
       },
     },
     {
-      action: "addTubeDeparture",
       key: "tube_departures",
       input: { stationName: "New", stationId: "940GNEW" },
     },
   ] as const;
 
   it.each(cases)(
-    "$action appends the item with default positions and importance",
-    ({ action, key, input }) => {
+    "appends to $key with default positions and importance",
+    ({ key, input }) => {
       const store = seeded();
       const before = store.getState().config;
 
-      (store.getState()[action] as (i: typeof input) => void)(input);
+      (store.getState().addItem as (k: ListKey, i: typeof input) => void)(
+        key,
+        input,
+      );
 
       const after = store.getState().config;
       expect(after[key]).toHaveLength(4);
@@ -182,19 +181,21 @@ describe("add actions", () => {
   );
 });
 
-describe("remove actions", () => {
-  it.each([
-    { action: "removeRoute", key: "tfl_best_routes" },
-    { action: "removeDeparture", key: "rail_departures" },
-    { action: "removeTubeDeparture", key: "tube_departures" },
-  ] as const)(
-    "$action removes only the item at the index without mutating the old list",
-    ({ action, key }) => {
+const LIST_KEYS: ListKey[] = [
+  "tfl_best_routes",
+  "rail_departures",
+  "tube_departures",
+];
+
+describe("removeItem", () => {
+  it.each(LIST_KEYS)(
+    "removes only the item at the index of %s without mutating the old list",
+    (key) => {
       const store = seeded();
       const beforeList = store.getState().config[key];
       const [first, , third] = beforeList;
 
-      store.getState()[action](1);
+      store.getState().removeItem(key, 1);
 
       expect(store.getState().config[key]).toEqual([first, third]);
       expect(beforeList).toHaveLength(3);
@@ -202,16 +203,14 @@ describe("remove actions", () => {
   );
 });
 
-describe("column position updates", () => {
-  it.each([
-    { action: "updateRouteColumnPositions", key: "tfl_best_routes" },
-    { action: "updateDepartureColumnPositions", key: "rail_departures" },
-    { action: "updateTubeDepartureColumnPositions", key: "tube_departures" },
-  ] as const)("$action updates only the indexed item", ({ action, key }) => {
+describe("updateItem column positions", () => {
+  it.each(LIST_KEYS)("updates only the indexed item of %s", (key) => {
     const store = seeded();
     const beforeList = store.getState().config[key];
 
-    store.getState()[action](1, 2, 3);
+    store
+      .getState()
+      .updateItem(key, 1, { col_2_position: 2, col_3_position: 3 });
 
     const afterList = store.getState().config[key];
     expect(afterList[1]).toEqual({
@@ -224,16 +223,12 @@ describe("column position updates", () => {
   });
 });
 
-describe("importance updates", () => {
-  it.each([
-    { action: "updateRouteImportance", key: "tfl_best_routes" },
-    { action: "updateDepartureImportance", key: "rail_departures" },
-    { action: "updateTubeDepartureImportance", key: "tube_departures" },
-  ] as const)("$action updates only the indexed item", ({ action, key }) => {
+describe("updateItem importance", () => {
+  it.each(LIST_KEYS)("updates only the indexed item of %s", (key) => {
     const store = seeded();
     const beforeList = store.getState().config[key];
 
-    store.getState()[action](1, 7);
+    store.getState().updateItem(key, 1, { importance: 7 });
 
     const afterList = store.getState().config[key];
     expect(afterList[1]).toEqual({ ...beforeList[1], importance: 7 });
@@ -242,12 +237,12 @@ describe("importance updates", () => {
   });
 });
 
-describe("tfl_line_status setters", () => {
-  it("updateTflLineStatusColumnPositions sets only the column positions", () => {
+describe("updateLineStatus", () => {
+  it("sets only the column positions", () => {
     const store = seeded();
     const before = store.getState().config.tfl_line_status;
 
-    store.getState().updateTflLineStatusColumnPositions(2, 3);
+    store.getState().updateLineStatus({ col_2_position: 2, col_3_position: 3 });
 
     expect(store.getState().config.tfl_line_status).toEqual({
       ...before,
@@ -256,11 +251,11 @@ describe("tfl_line_status setters", () => {
     });
   });
 
-  it("updateTflLineStatusImportance sets only importance", () => {
+  it("sets only importance", () => {
     const store = seeded();
     const before = store.getState().config.tfl_line_status;
 
-    store.getState().updateTflLineStatusImportance(4);
+    store.getState().updateLineStatus({ importance: 4 });
 
     expect(store.getState().config.tfl_line_status).toEqual({
       ...before,
@@ -268,11 +263,11 @@ describe("tfl_line_status setters", () => {
     });
   });
 
-  it("setTflLineStatusEnabled sets only enabled", () => {
+  it("sets only enabled", () => {
     const store = seeded();
     const before = store.getState().config.tfl_line_status;
 
-    store.getState().setTflLineStatusEnabled(true);
+    store.getState().updateLineStatus({ enabled: true });
 
     expect(store.getState().config.tfl_line_status).toEqual({
       ...before,

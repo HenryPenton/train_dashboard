@@ -5,8 +5,8 @@ import time
 from apscheduler.schedulers.background import BackgroundScheduler
 from dotenv import load_dotenv
 
-from src.jobs.jobs import job_best_route, job_rail_departures, job_tube_line_statuses
 from src.logging_config import setup_logging
+from src.schedule_types import SCHEDULE_TYPES
 from src.schedules import get_schedules_with_topic
 from src.settings import api_base
 
@@ -21,31 +21,21 @@ timezone = os.environ.get("TZ", "UTC")
 
 def get_job_id(sched):
     """Generate a unique job ID for a schedule."""
-    if sched.type == "rail_departure":
-        return f"rail_{sched.from_station_code}_{sched.to_station_code}_{sched.time}_{sched.day_of_week}"
-    elif sched.type == "best_route":
-        return f"best_route_{sched.from_code}_{sched.to_code}_{sched.time}_{sched.day_of_week}"
-    elif sched.type == "tube_line_status":
-        return f"tube_line_status_{sched.time}_{sched.day_of_week}"
-    return None
+    schedule_type = SCHEDULE_TYPES.get(sched.type)
+    return schedule_type.job_id(sched) if schedule_type else None
 
 
 def add_job_to_scheduler(scheduler, sched, job_id):
     """Add a single job to the scheduler based on schedule type."""
     hour, minute = map(int, sched.time.split(":"))
 
-    job_func = {
-        "rail_departure": job_rail_departures,
-        "best_route": job_best_route,
-        "tube_line_status": job_tube_line_statuses,
-    }.get(sched.type)
-
-    if not job_func:
+    schedule_type = SCHEDULE_TYPES.get(sched.type)
+    if not schedule_type:
         logger.warning(f"Unknown schedule type: {sched.type}")
         return False
 
     scheduler.add_job(
-        job_func,
+        schedule_type.job,
         "cron",
         hour=hour,
         minute=minute,
@@ -110,16 +100,7 @@ def create_scheduler(schedules: list | None = None):
     schedules = schedules or []
     logger.info(f"Creating scheduler with {len(schedules)} jobs")
     scheduler = BackgroundScheduler()
-
-    for sched in schedules:
-        try:
-            job_id = get_job_id(sched)
-            if not job_id:
-                logger.warning(f"Unknown schedule type: {sched.type}")
-                continue
-            add_job_to_scheduler(scheduler, sched, job_id)
-        except Exception as e:
-            logger.error(f"Failed to schedule job for {sched.type}: {str(e)}")
+    sync_scheduler_jobs(scheduler, schedules)
 
     try:
         scheduler.start()
@@ -154,13 +135,9 @@ def main():
         # Log environment configuration
         logger.debug(f"SERVER_URL: {api_base()}")
         logger.debug(f"NTFY_SERVER: {os.environ.get('NTFY_SERVER', 'default')}")
-        logger.debug(f"RAIL_TOPIC: {os.environ.get('RAIL_TOPIC', 'not set')}")
-        logger.debug(
-            f"BEST_ROUTE_TOPIC: {os.environ.get('BEST_ROUTE_TOPIC', 'not set')}"
-        )
-        logger.debug(
-            f"LINE_STATUS_TOPIC: {os.environ.get('LINE_STATUS_TOPIC', 'not set')}"
-        )
+        for schedule_type in SCHEDULE_TYPES.values():
+            env = schedule_type.topic_env
+            logger.debug(f"{env}: {os.environ.get(env, 'not set')}")
 
         while True:
             time.sleep(sleep_time)

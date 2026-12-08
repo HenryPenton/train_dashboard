@@ -33,7 +33,7 @@ def format_best_route_markdown(best_route: BestRoute, from_name, to_name):
         "dlr": "🚝",
         "river-bus": "⛴️",
         "coach": "🚌",
-        "tfl-rail": "🚄",
+        "elizabeth-line": "🚄",
     }
 
     for leg in legs:

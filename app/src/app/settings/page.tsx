@@ -17,6 +17,7 @@ import { useConfigStore } from "../providers/config";
 import {
   THEMES,
   TIME_DISPLAYS,
+  type ListKey,
   type Theme,
   type TimeDisplay,
 } from "../stores/config";
@@ -58,26 +59,23 @@ export default function Settings() {
   const {
     config,
     fetchConfig,
-    addDeparture,
-    addRoute,
-    addTubeDeparture,
+    addItem,
+    removeItem,
+    updateItem,
+    updateLineStatus,
     setRefreshTimer,
     setTheme,
     setTimeDisplay,
-    removeDeparture,
-    removeRoute,
-    removeTubeDeparture,
     saveConfig,
-    updateRouteColumnPositions,
-    updateDepartureColumnPositions,
-    updateTubeDepartureColumnPositions,
-    updateTflLineStatusColumnPositions,
-    updateRouteImportance,
-    updateDepartureImportance,
-    updateTubeDepartureImportance,
-    updateTflLineStatusImportance,
-    setTflLineStatusEnabled,
   } = useConfigStore((state) => state);
+
+  const listHandlers = (key: ListKey) => ({
+    onUpdateColumnPositions: (index: number, col2: number, col3: number) =>
+      updateItem(key, index, { col_2_position: col2, col_3_position: col3 }),
+    onUpdateImportance: (index: number, importance: number) =>
+      updateItem(key, index, { importance }),
+    onRemoveItem: (index: number) => removeItem(key, index),
+  });
 
   const router = useRouter();
 
@@ -135,7 +133,7 @@ export default function Settings() {
       partialRoute.destination &&
       partialRoute.destinationNaPTANOrATCO
     ) {
-      addRoute(partialRoute);
+      addItem("tfl_best_routes", partialRoute);
       setPartialRoute(EMPTY_ROUTE);
     }
   };
@@ -148,7 +146,7 @@ export default function Settings() {
       partialDeparture.destination &&
       partialDeparture.destinationCode
     ) {
-      addDeparture(partialDeparture);
+      addItem("rail_departures", partialDeparture);
       setPartialDeparture(EMPTY_DEPARTURE);
     }
   };
@@ -156,7 +154,7 @@ export default function Settings() {
   const handleAddTubeDeparture = (e: React.FormEvent) => {
     e.preventDefault();
     if (partialTubeDeparture.stationName && partialTubeDeparture.stationId) {
-      addTubeDeparture(partialTubeDeparture);
+      addItem("tube_departures", partialTubeDeparture);
       setPartialTubeDeparture(EMPTY_TUBE_DEPARTURE);
     }
   };
@@ -165,7 +163,7 @@ export default function Settings() {
     stationName: string,
     stationId: string,
   ) => {
-    addTubeDeparture({ stationName, stationId });
+    addItem("tube_departures", { stationName, stationId });
   };
 
   return (
@@ -246,9 +244,7 @@ export default function Settings() {
                   {route.origin} → {route.destination}
                 </span>
               )}
-              onUpdateColumnPositions={updateRouteColumnPositions}
-              onUpdateImportance={updateRouteImportance}
-              onRemoveItem={removeRoute}
+              {...listHandlers("tfl_best_routes")}
               getColumnPositions={(route) => ({
                 col_2_position: route.col_2_position,
                 col_3_position: route.col_3_position,
@@ -313,9 +309,7 @@ export default function Settings() {
                   </span>
                 </div>
               )}
-              onUpdateColumnPositions={updateDepartureColumnPositions}
-              onUpdateImportance={updateDepartureImportance}
-              onRemoveItem={removeDeparture}
+              {...listHandlers("rail_departures")}
               getColumnPositions={(departure) => ({
                 col_2_position: departure.col_2_position,
                 col_3_position: departure.col_3_position,
@@ -359,9 +353,7 @@ export default function Settings() {
                   <span className="font-semibold">{departure.stationName}</span>
                 </div>
               )}
-              onUpdateColumnPositions={updateTubeDepartureColumnPositions}
-              onUpdateImportance={updateTubeDepartureImportance}
-              onRemoveItem={removeTubeDeparture}
+              {...listHandlers("tube_departures")}
               getColumnPositions={(departure) => ({
                 col_2_position: departure.col_2_position,
                 col_3_position: departure.col_3_position,
@@ -377,7 +369,9 @@ export default function Settings() {
             <div className="space-y-4">
               <Checkbox
                 checked={config?.tfl_line_status?.enabled || false}
-                onChange={(e) => setTflLineStatusEnabled(e.target.checked)}
+                onChange={(e) =>
+                  updateLineStatus({ enabled: e.target.checked })
+                }
                 label="Enable TfL Line Status"
               />
               {config?.tfl_line_status?.enabled && (
@@ -386,8 +380,15 @@ export default function Settings() {
                   col3={config.tfl_line_status.col_3_position}
                   importance={config.tfl_line_status.importance}
                   totalItems={totalItems}
-                  onChangePositions={updateTflLineStatusColumnPositions}
-                  onChangeImportance={updateTflLineStatusImportance}
+                  onChangePositions={(col2, col3) =>
+                    updateLineStatus({
+                      col_2_position: col2,
+                      col_3_position: col3,
+                    })
+                  }
+                  onChangeImportance={(importance) =>
+                    updateLineStatus({ importance })
+                  }
                 />
               )}
             </div>
