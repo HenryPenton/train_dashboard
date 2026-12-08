@@ -30,6 +30,15 @@ describe("DaySelector", () => {
     expect(onChange.mock.calls[0][0]).toMatch(/tue/);
   });
 
+  test("unchecking a selected day calls onChange without that day", () => {
+    const onChange = jest.fn();
+    render(<DaySelector selectedDays={"mon,tue,wed"} onChange={onChange} />);
+
+    fireEvent.click(screen.getByLabelText("Tue - selected"));
+
+    expect(onChange).toHaveBeenCalledWith("mon,wed");
+  });
+
   test("utility parseDays and joinDays behave as expected", () => {
     expect(parseDays("")).toEqual([]);
     expect(parseDays("mon,tue")).toEqual(["mon", "tue"]);

@@ -21,4 +21,10 @@ describe("DelayInfo", () => {
     expect(delayInfo).toBeInTheDocument();
     expect(delayInfo).toHaveTextContent("Delay: On time");
   });
+
+  it("uses the soft colour for a negative (early) delay", () => {
+    render(<DelayInfo delay={-2} />);
+
+    expect(screen.getByText("-2 min")).toHaveClass("text-fg-soft");
+  });
 });

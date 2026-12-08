@@ -37,6 +37,21 @@ describe("JourneyMetrics", () => {
     expect(fareElement).toHaveTextContent("£8.50");
   });
 
+  it.each([
+    [30, "text-emerald-400"],
+    [45, "text-yellow-400"],
+    [60, "text-yellow-400"],
+    [90, "text-orange-400"],
+  ])("colours a %i min duration %s", (duration, colour) => {
+    render(
+      <JourneyMetrics duration={duration} arrival="2025-11-23T14:30:00" />,
+    );
+
+    expect(
+      screen.getByLabelText(`Journey duration: ${duration} minutes`),
+    ).toHaveClass(colour);
+  });
+
   it("renders without fare when not provided", () => {
     const testDuration = 30;
     const testArrival = "2025-11-23T09:15:00";

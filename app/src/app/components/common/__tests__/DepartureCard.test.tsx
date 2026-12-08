@@ -54,6 +54,22 @@ describe("DepartureCard", () => {
     expect(screen.getByLabelText("Arriving at platform 3")).toBeInTheDocument();
   });
 
+  it("wraps the card in a new-tab link when the departure has a url", () => {
+    const url = "https://www.realtimetrains.co.uk/service/gb-nr:P12345";
+    render(<DepartureCard departure={{ ...mockDeparture, url }} />);
+
+    const link = screen.getByRole("link");
+    expect(link).toHaveAttribute("href", url);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("renders no link when the departure has no url", () => {
+    render(<DepartureCard departure={mockDeparture} />);
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
   it("does not show a starts here badge when the train arrives", () => {
     render(<DepartureCard departure={mockDeparture} />);
 

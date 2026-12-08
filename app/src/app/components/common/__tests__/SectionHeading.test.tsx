@@ -84,6 +84,26 @@ describe("SectionHeading", () => {
     expect(heading).not.toHaveClass("undefined", "null");
   });
 
+  it("sets the id only when one is given", () => {
+    const { rerender } = render(<SectionHeading>Heading</SectionHeading>);
+    expect(screen.getByRole("heading", { level: 2 })).not.toHaveAttribute("id");
+
+    rerender(<SectionHeading id="best-route">Heading</SectionHeading>);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute(
+      "id",
+      "best-route",
+    );
+  });
+
+  it("wraps the children in the gradient span when fancy", () => {
+    render(<SectionHeading fancy>Best Route</SectionHeading>);
+
+    const span = screen.getByText("Best Route");
+    expect(span.tagName).toBe("SPAN");
+    expect(span).toHaveClass("bg-gradient-to-r", "bg-clip-text");
+    expect(span.parentElement).toBe(screen.getByRole("heading", { level: 2 }));
+  });
+
   it("maintains semantic heading structure", () => {
     render(
       <div>

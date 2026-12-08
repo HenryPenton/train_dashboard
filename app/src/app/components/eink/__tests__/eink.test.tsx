@@ -69,6 +69,18 @@ describe("EinkDepartures", () => {
     rerender(<EinkDepartures {...stations} />);
     expect(screen.getByText("No trains found.")).toBeInTheDocument();
   });
+
+  it("labels Late with no delay minutes as DELAYED and Early as EARLY", () => {
+    mockUseFetch.mockReturnValue(
+      ready([
+        { actual: "10:05", status: "Late" },
+        { actual: "10:10", status: "Early", delay: -2 },
+      ]),
+    );
+    render(<EinkDepartures {...stations} />);
+    expect(screen.getByText("DELAYED")).toBeInTheDocument();
+    expect(screen.getByText("EARLY")).toBeInTheDocument();
+  });
 });
 
 describe("EinkArrivals", () => {
@@ -126,6 +138,19 @@ describe("EinkBestRoute", () => {
     expect(screen.getByText(/£2\.80/)).toBeInTheDocument();
     expect(screen.getByText(/Central line to Bank/)).toBeInTheDocument();
   });
+
+  it("shows an arrival time that isn't a valid date unchanged", () => {
+    mockUseFetch.mockReturnValue(
+      ready({ duration: 10, arrival: "soon", legs: [] }),
+    );
+    render(
+      <EinkBestRoute
+        from={{ placeName: "Home", naptanOrAtco: "a" }}
+        to={{ placeName: "Work", naptanOrAtco: "b" }}
+      />,
+    );
+    expect(screen.getByText(/arrive soon/)).toBeInTheDocument();
+  });
 });
 
 describe("EinkLineStatus", () => {
@@ -147,5 +172,13 @@ describe("EinkLineStatus", () => {
     render(<EinkLineStatus />);
     expect(screen.getByText("Good Service")).toBeInTheDocument();
     expect(screen.getByText("SEVERE DELAYS")).toBeInTheDocument();
+  });
+
+  it("shows UNKNOWN for a line with no statuses", () => {
+    mockUseFetch.mockReturnValue(
+      ready([{ name: "Victoria", statuses: [], statusSeverity: 0 }]),
+    );
+    render(<EinkLineStatus />);
+    expect(screen.getByText("UNKNOWN")).toBeInTheDocument();
   });
 });

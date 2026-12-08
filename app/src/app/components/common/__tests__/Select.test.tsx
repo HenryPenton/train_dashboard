@@ -50,6 +50,21 @@ describe("Select (accessibility)", () => {
     expect(handleChange).toHaveBeenCalled();
   });
 
+  test("without a name, the id comes from the label and the label is linked", () => {
+    render(
+      <Select
+        label="Col 2 Position"
+        value={"1"}
+        onChange={() => {}}
+        options={options}
+      />,
+    );
+
+    const select = screen.getByLabelText("Col 2 Position");
+    expect(select).toHaveAttribute("id", "select-col-2-position");
+    expect(select).not.toHaveAttribute("name");
+  });
+
   test("supports aria-label when label prop is omitted", () => {
     // when label omitted, user might provide name; we can still query by role and name via aria-label
     render(

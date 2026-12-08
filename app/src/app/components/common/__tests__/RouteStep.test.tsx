@@ -94,6 +94,20 @@ describe("RouteStep", () => {
     expect(screen.getByText("Bus 25")).toBeInTheDocument();
   });
 
+  it("falls back to the default cyan scheme for an unknown mode", () => {
+    render(
+      <RouteStep
+        leg={{ ...mockRouteLeg, mode: "ferry" }}
+        stepNumber={1}
+        isLast={true}
+      />,
+    );
+
+    expect(screen.getByText("ferry")).toHaveClass("text-accent");
+    const card = screen.getByRole("listitem").firstElementChild;
+    expect(card).toHaveClass("from-cyan-500/20", "border-accent-strong/30");
+  });
+
   it("handles modes without line information", () => {
     const walkingLeg: RouteLeg = {
       ...mockRouteLeg,
