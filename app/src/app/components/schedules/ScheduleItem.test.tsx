@@ -12,7 +12,51 @@ const railSchedule: Schedule = {
   to_station_name: "Reading",
 };
 
+function renderViewMode(schedule: Schedule) {
+  const mock = jest.fn();
+  render(
+    <ScheduleItem
+      schedule={schedule}
+      isEditing={false}
+      onEdit={mock}
+      onSaveEdit={mock}
+      onCancelEdit={mock}
+      onRemove={mock}
+      onTimeChange={mock}
+      onDaysChange={mock}
+    />,
+  );
+}
+
 describe("ScheduleItem", () => {
+  test("a best_route schedule shows the star icon and its endpoints", () => {
+    renderViewMode({
+      type: "best_route",
+      day_of_week: "fri",
+      time: "17:30",
+      from_code: "940GZZLUKSX",
+      to_code: "940GZZLUWLO",
+      from_name: "King's Cross",
+      to_name: "Waterloo",
+    });
+
+    expect(screen.getByText("⭐")).toBeInTheDocument();
+    expect(
+      screen.getByText("From King's Cross to Waterloo"),
+    ).toBeInTheDocument();
+  });
+
+  test("a tube_line_status schedule shows the tube icon and overview text", () => {
+    renderViewMode({
+      type: "tube_line_status",
+      day_of_week: "wed",
+      time: "12:00",
+    });
+
+    expect(screen.getByText("🚇")).toBeInTheDocument();
+    expect(screen.getByText("TfL Line Status Overview")).toBeInTheDocument();
+  });
+
   test("view mode shows days and time and buttons", () => {
     const mock = jest.fn();
     render(
@@ -57,6 +101,8 @@ describe("ScheduleItem", () => {
 
     const timeInput = screen.getByDisplayValue("09:15");
     expect(timeInput).toBeInTheDocument();
+    fireEvent.change(timeInput, { target: { value: "10:45" } });
+    expect(onTimeChange).toHaveBeenCalledWith("10:45");
 
     const confirmButton = screen.getByRole("button", {
       name: /Confirm Changes/i,

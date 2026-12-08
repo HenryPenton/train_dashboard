@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useConfigStore } from "../providers/config";
 import { useLoadedConfig } from "../hooks/useLoadedConfig";
 import { buildConfigItems } from "../utils/groupAndSortItems";
+import { reloadPage } from "../utils/reloadPage";
 import {
   ConfigItemComponents,
   renderConfigItem,
@@ -39,10 +40,7 @@ export default function EinkPage() {
   // instead of re-rendering cards in place.
   useEffect(() => {
     if (configLoading) return;
-    const timer = setTimeout(
-      () => window.location.reload(),
-      refreshSeconds * 1000,
-    );
+    const timer = setTimeout(reloadPage, refreshSeconds * 1000);
     return () => clearTimeout(timer);
   }, [configLoading, refreshSeconds]);
 
