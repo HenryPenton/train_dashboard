@@ -205,3 +205,91 @@ async def test_filters_non_train_services():
     result = await RTTClient(mock_http).get_departures("EDB", "GLQ")
 
     assert len(result) == 1
+
+
+class RaisingResponse(MockResponse):
+    def json(self):
+        raise ValueError("malformed body")
+
+
+class RaisingAsyncClient(MockAsyncClient):
+    def __init__(self, exc, fail_url):
+        super().__init__(_token_response(), MockResponse(json_data={"services": []}))
+        self._exc = exc
+        self._fail_url = fail_url
+
+    async def get(self, url, params=None, headers=None):
+        if url == self._fail_url:
+            self.calls.append({"url": url, "params": params, "headers": headers})
+            raise self._exc
+        return await super().get(url, params=params, headers=headers)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "token_json",
+    [
+        {"validUntil": FUTURE_EXPIRY},
+        {"token": ACCESS_TOKEN},
+        {"token": ACCESS_TOKEN, "validUntil": "soon"},
+    ],
+    ids=["no-token", "no-valid-until", "unparseable-valid-until"],
+)
+async def test_bad_token_response_raises_error(token_json):
+    mock_http = MockAsyncClient(
+        MockResponse(json_data=token_json), MockResponse(json_data={"services": []})
+    )
+    with pytest.raises(RTTClientError, match="^RTTClient token exchange failed:"):
+        await RTTClient(mock_http).get_departures("EDB", "GLQ")
+
+
+@pytest.mark.asyncio
+async def test_token_exchange_network_error_keeps_cause():
+    original = ConnectionError("network down")
+    mock_http = RaisingAsyncClient(original, TOKEN_EXCHANGE_URL)
+    with pytest.raises(
+        RTTClientError, match="^RTTClient token exchange failed:"
+    ) as exc:
+        await RTTClient(mock_http).get_departures("EDB", "GLQ")
+    assert exc.value.__cause__ is original
+
+
+@pytest.mark.asyncio
+async def test_failed_token_exchange_stores_no_token_and_retries():
+    mock_http = MockAsyncClient(
+        MockResponse(json_data={"token": ACCESS_TOKEN}),
+        MockResponse(json_data={"services": []}),
+    )
+    client = RTTClient(mock_http)
+    for _ in range(2):
+        with pytest.raises(RTTClientError):
+            await client.get_departures("EDB", "GLQ")
+
+    assert not client._is_token_valid()
+    token_calls = [c for c in mock_http.calls if c["url"] == TOKEN_EXCHANGE_URL]
+    assert len(token_calls) == 2
+
+
+@pytest.mark.asyncio
+async def test_location_network_error_keeps_cause():
+    original = ConnectionError("network down")
+    mock_http = RaisingAsyncClient(original, LOCATION_URL)
+    with pytest.raises(RTTClientError, match="^RTTClient failed:") as exc:
+        await RTTClient(mock_http).get_departures("EDB", "GLQ")
+    assert exc.value.__cause__ is original
+
+
+@pytest.mark.asyncio
+async def test_malformed_location_body_raises_error():
+    mock_http = MockAsyncClient(_token_response(), RaisingResponse())
+    with pytest.raises(RTTClientError, match="^RTTClient failed:"):
+        await RTTClient(mock_http).get_departures("EDB", "GLQ")
+
+
+@pytest.mark.asyncio
+async def test_mapper_failure_raises_error():
+    mock_http = MockAsyncClient(
+        _token_response(), MockResponse(json_data={"services": 42})
+    )
+    with pytest.raises(RTTClientError, match="^RTTClient failed:"):
+        await RTTClient(mock_http).get_departures("EDB", "GLQ")
