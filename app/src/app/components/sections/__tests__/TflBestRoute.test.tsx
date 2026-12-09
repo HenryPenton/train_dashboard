@@ -39,7 +39,9 @@ describe("TflBestRoute", () => {
   it("shows the loading message while loading", () => {
     mockUseFetch.mockReturnValue({ data: null, loading: true, error: null });
     render(<TflBestRoute from={from} to={to} />);
-    expect(screen.getByText("Finding your perfect route...")).toBeInTheDocument();
+    expect(
+      screen.getByText("Finding your perfect route..."),
+    ).toBeInTheDocument();
   });
 
   it("shows the error message on error", () => {

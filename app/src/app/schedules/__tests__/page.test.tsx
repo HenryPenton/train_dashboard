@@ -1,10 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Schedules from "../page";
 import { useFetch } from "../../hooks/useFetch";
 import type { Schedule } from "../../components/schedules/ScheduleItem";
@@ -191,7 +185,8 @@ const pickDay = (scope: ReturnType<typeof within>, day: string) =>
   click(scope.getByRole("checkbox", { name: new RegExp(`^${day} `, "i") }));
 const chooseType = (type: string) =>
   fireEvent.change(screen.getByRole("combobox"), { target: { value: type } });
-const saveButton = () => screen.getByRole("button", { name: /Save Schedules|Saving/ });
+const saveButton = () =>
+  screen.getByRole("button", { name: /Save Schedules|Saving/ });
 
 const fillRail = () => {
   field("From Station Name", "Paddington");
@@ -226,7 +221,9 @@ describe("loading and error", () => {
     render(<Schedules />);
     expect(rows()).toHaveLength(3);
     expect(listSection().getByText("From Alpha to Beta")).toBeInTheDocument();
-    expect(listSection().getByText("TfL Line Status Overview")).toBeInTheDocument();
+    expect(
+      listSection().getByText("TfL Line Status Overview"),
+    ).toBeInTheDocument();
     expect(listSection().getByText("From Gamma to Delta")).toBeInTheDocument();
   });
 
@@ -311,7 +308,9 @@ describe("add-schedule validation", () => {
     expect(rows()).toHaveLength(1);
     expect(row(0).getByText("From Paddington to Reading")).toBeInTheDocument();
     expect(row(0).getByText(/mon, fri at 07:45/)).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "From Station Name" })).toHaveValue("");
+    expect(
+      screen.getByRole("textbox", { name: "From Station Name" }),
+    ).toHaveValue("");
     expect(
       sectionOf("📅 Add New Schedule").querySelector('input[type="time"]'),
     ).toHaveValue("");
@@ -339,21 +338,27 @@ describe("add-schedule validation", () => {
     submitForm();
 
     expect(rows()).toHaveLength(1);
-    expect(row(0).getByText("From King's Cross to London Bridge")).toBeInTheDocument();
+    expect(
+      row(0).getByText("From King's Cross to London Bridge"),
+    ).toBeInTheDocument();
   });
 
   it("typing in a field clears the validation error", () => {
     submitForm();
     expect(screen.getByText(/select at least one day/)).toBeInTheDocument();
     field("From Station Name", "P");
-    expect(screen.queryByText(/select at least one day/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/select at least one day/),
+    ).not.toBeInTheDocument();
   });
 
   it("changing the days clears the validation error", () => {
     submitForm();
     expect(screen.getByText(/select at least one day/)).toBeInTheDocument();
     pickDay(formSection(), "mon");
-    expect(screen.queryByText(/select at least one day/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/select at least one day/),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -374,7 +379,9 @@ describe("remove and duplicate while editing", () => {
 
     expect(rows()).toHaveLength(2);
     expect(confirmButtonRowIndex()).toBe(-1);
-    expect(screen.queryByText("TfL Line Status Overview")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("TfL Line Status Overview"),
+    ).not.toBeInTheDocument();
   });
 
   it("removing a schedule above the edited one shifts the editing index down", () => {
@@ -449,7 +456,9 @@ describe("edit flow", () => {
     click(row(1).getByText("Confirm Changes"));
 
     expect(listSection().getByText(/valid 24-hour format/)).toBeInTheDocument();
-    expect(formSection().queryByText(/valid 24-hour format/)).not.toBeInTheDocument();
+    expect(
+      formSection().queryByText(/valid 24-hour format/),
+    ).not.toBeInTheDocument();
     // still editing
     expect(row(1).getByText("Confirm Changes")).toBeInTheDocument();
   });
@@ -512,11 +521,17 @@ describe("save", () => {
     expect(init.method).toBe("POST");
     expect(JSON.parse(init.body)).toEqual({ schedules: [tube, route] });
 
-    expect(screen.getByText(/Schedules saved successfully!/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Schedules saved successfully!/),
+    ).toBeInTheDocument();
     act(() => jest.advanceTimersByTime(2999));
-    expect(screen.getByText(/Schedules saved successfully!/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Schedules saved successfully!/),
+    ).toBeInTheDocument();
     act(() => jest.advanceTimersByTime(1));
-    expect(screen.queryByText(/Schedules saved successfully!/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Schedules saved successfully!/),
+    ).not.toBeInTheDocument();
   });
 
   it("cancels an edit in progress first", async () => {

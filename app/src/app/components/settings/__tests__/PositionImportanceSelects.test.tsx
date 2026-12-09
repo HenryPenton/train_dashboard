@@ -18,9 +18,9 @@ const setup = (
 };
 
 const labelsOf = (label: string) =>
-  Array.from(
-    (screen.getByLabelText(label) as HTMLSelectElement).options,
-  ).map((o) => o.textContent);
+  Array.from((screen.getByLabelText(label) as HTMLSelectElement).options).map(
+    (o) => o.textContent,
+  );
 
 describe("PositionImportanceSelects", () => {
   it("Col 2 change keeps the col 3 value", () => {

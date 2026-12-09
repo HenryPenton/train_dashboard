@@ -23,7 +23,9 @@ describe("PageLayout", () => {
         x
       </PageLayout>,
     );
-    expect(screen.getByText(/^Last refreshed: \d{2}:\d{2}:\d{2}$/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Last refreshed: \d{2}:\d{2}:\d{2}$/),
+    ).toBeInTheDocument();
   });
 
   it("shows the 4 nav links by default and hides them when disabled", () => {

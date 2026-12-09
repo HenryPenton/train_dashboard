@@ -64,9 +64,7 @@ describe("TrainDepartures", () => {
   it("fetches the departures URL for the two station codes", () => {
     mockUseFetch.mockReturnValue(ready([]));
     render(<TrainDepartures {...stations} />);
-    expect(mockUseFetch).toHaveBeenCalledWith(
-      expect.stringContaining("AAA"),
-    );
+    expect(mockUseFetch).toHaveBeenCalledWith(expect.stringContaining("AAA"));
     expect(mockUseFetch.mock.calls.at(-1)?.[0]).toContain("BBB");
   });
 

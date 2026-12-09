@@ -63,12 +63,14 @@ describe("PlaceDetails", () => {
     const { rerender } = render(
       <PlaceDetails selectedSidebarItem={station} onAddTubeDeparture={onAdd} />,
     );
-    expect(screen.queryByText(/Add to Tube Departures/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Add to Tube Departures/),
+    ).not.toBeInTheDocument();
 
-    rerender(
-      <PlaceDetails selectedSidebarItem={station} isInTubeStations />,
-    );
-    expect(screen.queryByText(/Add to Tube Departures/)).not.toBeInTheDocument();
+    rerender(<PlaceDetails selectedSidebarItem={station} isInTubeStations />);
+    expect(
+      screen.queryByText(/Add to Tube Departures/),
+    ).not.toBeInTheDocument();
 
     rerender(
       <PlaceDetails

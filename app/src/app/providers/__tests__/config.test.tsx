@@ -68,10 +68,9 @@ describe("ThemeApplier", () => {
 
   it("applies and stores the theme after fetchConfig resolves", async () => {
     mockConfigResponse("retro");
-    const { result } = renderHook(
-      () => useConfigStore((s) => s.fetchConfig),
-      { wrapper },
-    );
+    const { result } = renderHook(() => useConfigStore((s) => s.fetchConfig), {
+      wrapper,
+    });
 
     await act(async () => {
       await result.current();
@@ -108,10 +107,9 @@ describe("ThemeApplier", () => {
     jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("denied");
     });
-    const { result } = renderHook(
-      () => useConfigStore((s) => s.fetchConfig),
-      { wrapper },
-    );
+    const { result } = renderHook(() => useConfigStore((s) => s.fetchConfig), {
+      wrapper,
+    });
 
     await act(async () => {
       await result.current();

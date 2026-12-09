@@ -92,9 +92,7 @@ afterEach(() => {
 describe("Home page", () => {
   it("shows 'Loading configuration...' until fetchConfig settles", async () => {
     let resolve!: () => void;
-    const fetchConfig = jest.fn(
-      () => new Promise<void>((r) => (resolve = r)),
-    );
+    const fetchConfig = jest.fn(() => new Promise<void>((r) => (resolve = r)));
     setup(railConfig, { fetchConfig });
 
     expect(screen.getByText("Loading configuration...")).toBeInTheDocument();
@@ -102,23 +100,30 @@ describe("Home page", () => {
 
     await act(async () => resolve());
 
-    expect(screen.queryByText("Loading configuration...")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Loading configuration..."),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("dashboard-departures")).toBeInTheDocument();
   });
 
   it("shows the welcome card with a Settings link when the config is blank", async () => {
     setup(blankConfig);
-    expect(await screen.findByText("Welcome to Train Dashboard!")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Go to Settings" })).toHaveAttribute(
-      "href",
-      "/settings",
-    );
+    expect(
+      await screen.findByText("Welcome to Train Dashboard!"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Go to Settings" }),
+    ).toHaveAttribute("href", "/settings");
   });
 
   it("is not blank when only line status is enabled", async () => {
     setup({ ...blankConfig, tfl_line_status: lineStatus(true) });
-    expect(await screen.findByText("dashboard-line-status")).toBeInTheDocument();
-    expect(screen.queryByText("Welcome to Train Dashboard!")).not.toBeInTheDocument();
+    expect(
+      await screen.findByText("dashboard-line-status"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Welcome to Train Dashboard!"),
+    ).not.toBeInTheDocument();
   });
 
   it("renders a configured item with the dashboard section component", async () => {

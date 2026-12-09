@@ -14,7 +14,10 @@ describe("TfLStationSidebarListItem", () => {
         />
       </ul>,
     );
-    expect(screen.getByRole("listitem")).toHaveClass("bg-blue-600", "text-white");
+    expect(screen.getByRole("listitem")).toHaveClass(
+      "bg-blue-600",
+      "text-white",
+    );
   });
 
   it("does not give an unselected item the selected classes", () => {

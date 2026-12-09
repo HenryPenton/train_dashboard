@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import Settings from "../page";
 import { useConfigStore } from "../../providers/config";
 import { APP_CONSTANTS } from "../../constants/app";
@@ -56,10 +62,22 @@ const baseConfig = {
 const populatedConfig = {
   ...baseConfig,
   tfl_best_routes: [
-    { ...item, origin: "RO", originNaPTANOrATCO: "R1", destination: "RD", destinationNaPTANOrATCO: "R2" },
+    {
+      ...item,
+      origin: "RO",
+      originNaPTANOrATCO: "R1",
+      destination: "RD",
+      destinationNaPTANOrATCO: "R2",
+    },
   ],
   rail_departures: [
-    { ...item, origin: "PO", originCode: "P1", destination: "PD", destinationCode: "P2" },
+    {
+      ...item,
+      origin: "PO",
+      originCode: "P1",
+      destination: "PD",
+      destinationCode: "P2",
+    },
   ],
   tube_departures: [{ ...item, stationName: "TS", stationId: "T1" }],
 };
@@ -182,7 +200,9 @@ describe("Settings page", () => {
         submit(button);
 
         expect(addItem).not.toHaveBeenCalled();
-        expect(screen.getByRole("textbox", { name: labels[0] })).toHaveValue("x");
+        expect(screen.getByRole("textbox", { name: labels[0] })).toHaveValue(
+          "x",
+        );
       },
     );
   });
@@ -231,7 +251,9 @@ describe("Settings page", () => {
       fireEvent.click(screen.getByText("pick-station"));
 
       fireEvent.click(screen.getByText(/Set as Origin/));
-      expect(screen.getByRole("textbox", { name: "Origin" })).toHaveValue("Victoria");
+      expect(screen.getByRole("textbox", { name: "Origin" })).toHaveValue(
+        "Victoria",
+      );
       expect(
         screen.getByRole("textbox", { name: "Origin NaPTAN/ATCO" }),
       ).toHaveValue("940GZZLUVIC");
@@ -248,7 +270,9 @@ describe("Settings page", () => {
     it("offers 'Add to Tube Departures' only for a tube station", () => {
       const { addItem } = setup();
       fireEvent.click(screen.getByText("pick-station"));
-      expect(screen.queryByText(/Add to Tube Departures/)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/Add to Tube Departures/),
+      ).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByText("mark-as-tube"));
       fireEvent.click(screen.getByText(/Add to Tube Departures/));
@@ -320,7 +344,9 @@ describe("Settings page", () => {
       "shows the default when refresh_timer is %p",
       (refresh_timer) => {
         setup({ ...baseConfig, refresh_timer });
-        expect(input()).toHaveValue(String(APP_CONSTANTS.DEFAULT_REFRESH_TIMER));
+        expect(input()).toHaveValue(
+          String(APP_CONSTANTS.DEFAULT_REFRESH_TIMER),
+        );
         expect(input()).toHaveAttribute(
           "placeholder",
           String(APP_CONSTANTS.DEFAULT_REFRESH_TIMER),
@@ -366,7 +392,9 @@ describe("Settings page", () => {
         () => new Promise<void>((r) => (finishSave = r)),
       );
 
-      fireEvent.click(screen.getByRole("button", { name: "Save & Return Home" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Save & Return Home" }),
+      );
       expect(actions.saveConfig).toHaveBeenCalled();
       expect(mockPush).not.toHaveBeenCalled();
 
@@ -385,8 +413,11 @@ describe("Settings page", () => {
   describe("importance options", () => {
     const optionLabels = (heading: string) =>
       Array.from(
-        (within(sectionOf(heading)).getAllByRole("combobox")[2] as HTMLSelectElement)
-          .options,
+        (
+          within(sectionOf(heading)).getAllByRole(
+            "combobox",
+          )[2] as HTMLSelectElement
+        ).options,
       ).map((o) => o.textContent);
 
     it("counts every configured item, without disabled line status", () => {

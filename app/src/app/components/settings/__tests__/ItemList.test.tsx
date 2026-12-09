@@ -8,7 +8,9 @@ const items: Item[] = [
   { name: "second", c2: 2, c3: 3, imp: 2 },
 ];
 
-const setup = (overrides: Partial<Parameters<typeof ItemList<Item>>[0]> = {}) => {
+const setup = (
+  overrides: Partial<Parameters<typeof ItemList<Item>>[0]> = {},
+) => {
   const props = {
     items,
     renderItemContent: (item: Item) => <span>{item.name}</span>,
