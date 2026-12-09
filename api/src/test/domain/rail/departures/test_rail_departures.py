@@ -76,3 +76,37 @@ class TestMultipleDepartures:
             "status": "Early",
             "url": "https://www.realtimetrains.co.uk/service/gb-nr:BRI789/2024-06-01",
         }
+
+
+def _dao(uid, origin="Edinburgh"):
+    return DepartureDAO(
+        origin=[{"description": origin}] if origin else [],
+        destination=[{"description": "Glasgow"}],
+        gbttBookedDeparture="0930",
+        serviceUid=uid,
+        runDate="2024-06-01",
+    )
+
+
+class TestInvalidDepartures:
+    def test_invalid_ones_are_dropped_in_order(self):
+        daos = [
+            _dao("A"),
+            _dao("B", origin=None),
+            _dao("C"),
+            _dao("D", origin=None),
+            _dao("E"),
+        ]
+        results = RailDepartures(daos).get_all_rail_departures()
+        assert [r.as_dict()["url"].split(":")[-1].split("/")[0] for r in results] == [
+            "A",
+            "C",
+            "E",
+        ]
+
+    def test_only_invalid_gives_empty_list(self):
+        daos = [_dao("A", origin=None), _dao("B", origin=None)]
+        assert RailDepartures(daos).get_all_rail_departures() == []
+
+    def test_empty_input_gives_empty_list(self):
+        assert RailDepartures([]).get_all_rail_departures() == []
