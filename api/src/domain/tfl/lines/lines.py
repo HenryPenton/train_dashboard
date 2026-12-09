@@ -35,11 +35,7 @@ class LineStatusModel:
 
     @staticmethod
     def _get_status_severity(line) -> int:
-        line_statuses = line.line_statuses
-        if line_statuses:
-            return min(
-                (s.statusSeverity for s in line_statuses if s.statusSeverity),
-            )
+        return min((s.statusSeverity for s in line.line_statuses), default=0)
 
     @staticmethod
     def _get_statuses(line: LineDAO) -> list[StatusItem]:

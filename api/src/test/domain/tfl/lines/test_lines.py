@@ -263,3 +263,42 @@ class TestLineStatuses:
             "statuses": [{"status": "Good Service", "reason": None}],
             "statusSeverity": 10,
         }
+
+
+class TestLineWithoutStatuses:
+    @staticmethod
+    def _line(statuses):
+        return LineDAO(name="Jubilee", lineStatuses=statuses)
+
+    def test_empty_statuses(self):
+        result = LineStatusModel(self._line([]), logger=DummyLogger())
+        assert result.statuses == []
+
+    def test_empty_statuses_severity_is_zero(self):
+        result = LineStatusModel(self._line([]), logger=DummyLogger())
+        assert result.statusSeverity == 0
+
+    def test_empty_statuses_as_dict(self):
+        result = LineStatusModel(self._line([]), logger=DummyLogger())
+        assert result.as_dict() == {
+            "name": "Jubilee",
+            "statuses": [],
+            "statusSeverity": 0,
+        }
+
+    def test_all_zero_severities(self):
+        line = self._line(
+            [{"statusSeverityDescription": "Special Service", "statusSeverity": 0}]
+        )
+        result = LineStatusModel(line, logger=DummyLogger())
+        assert result.statusSeverity == 0
+
+    def test_zero_severity_is_the_minimum(self):
+        line = self._line(
+            [
+                {"statusSeverityDescription": "Good Service", "statusSeverity": 10},
+                {"statusSeverityDescription": "Special Service", "statusSeverity": 0},
+            ]
+        )
+        result = LineStatusModel(line, logger=DummyLogger())
+        assert result.statusSeverity == 0
